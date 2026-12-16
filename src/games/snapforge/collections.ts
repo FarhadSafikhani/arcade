@@ -14,7 +14,7 @@ export const collections = [
 
 export type CollectionId = typeof collections[number]['id'];
 
-export const availableCollections: ReadonlySet<CollectionId> = new Set(['starter', 'farm', 'fruit', 'land-animal', 'car', 'ocean', 'bird', 'landmarks']);
+export const availableCollections: ReadonlySet<CollectionId> = new Set(['starter', 'farm', 'fruit', 'land-animal', 'car', 'ocean', 'bird', 'landmarks', 'dinosaur']);
 
 export function collectionLevels(levels: Iterable<SnapLevel>, collection: CollectionId): SnapLevel[] {
     return [...levels].filter(level => level.collection === collection)
