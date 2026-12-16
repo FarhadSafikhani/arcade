@@ -265,9 +265,10 @@ globalThis.matchMedia = () => ({ matches: false });
 globalThis.devicePixelRatio = 1;
 const { SnapScene3D } = await import(sceneModule('scene3d'));
 const THREE = await import('three');
-const { brickPosition } = await import(sceneModule('brick3d'));
+const { brickPosition, BRICK_HEIGHT } = await import(sceneModule('brick3d'));
 const { trayLayout, trayPoint } = await import(sceneModule('tray-layout'));
-const { modelBox, workingBox, boxSphere, fitDistance, fitSpinningBox, viewDirection, easeFrame, MIN_FOOTPRINT } =
+const { modelBox, focusFrame, restingYaw, targetVisibility, boxSphere, fitDistance, fitSpinningBox, viewDirection, glideView,
+    REST_YAWS, MIN_FOOTPRINT } =
     await import(sceneModule('camera-fit'));
 
 function sceneHarness() {
@@ -352,37 +353,73 @@ function fitsInView(box, sphere, fov, aspect, yaw) {
     })));
 }
 
-test('the build view starts close, only grows, and always contains the working set', () => {
-    const bigBen = catalog.find(level => level.id === 'big-ben');
-    const order = buildOrder(bigBen), finished = boxSphere(modelBox(bigBen));
-    let box = null, radius = 0;
-    for (let placed = 0; placed <= order.length; placed++) {
-        box = workingBox(bigBen, order, placed, box);
-        const sphere = boxSphere(box);
-        assert.ok(sphere.radius >= radius - 1e-9, `zoomed back in at step ${placed}`);
-        radius = sphere.radius;
-        if (placed === 0) assert.ok(radius < finished.radius / 2);
-        if (placed % 36 === 0) for (const aspect of [0.6, 1.8, 3.2]) for (const yaw of [0, 1, 2.4, 4])
-            assert.ok(fitsInView(box, sphere, 38, aspect, yaw), `step ${placed} clipped at aspect ${aspect}`);
+function targetBox(level, brick) {
+    const center = brickPosition(brick, level), half = new THREE.Vector3(brick.w / 2, (brick.h ?? 1) * BRICK_HEIGHT / 2, brick.d / 2);
+    return { min: center.clone().sub(half), max: center.clone().add(half) };
+}
+
+test('the build view stays close to the next piece, keeps it in view, and holds still for neighbors', () => {
+    const tower = catalog.find(level => level.id === 'cn-tower');
+    const order = buildOrder(tower), whole = boxSphere(modelBox(tower));
+    let frame = null, held = 0, zoomedIn = 0;
+    for (let placed = 0; placed < order.length; placed++) {
+        const next = focusFrame(tower, order, placed, frame);
+        if (next === frame) held++;
+        else if (frame && next.radius < frame.radius) zoomedIn++;
+        frame = next;
+        assert.ok(frame.radius < whole.radius / 2, `step ${placed} is framed from too far away`);
+        for (const aspect of [0.6, 3.2]) for (const yaw of REST_YAWS)
+            assert.ok(fitsInView(targetBox(tower, order[placed]), frame, 38, aspect, yaw), `step ${placed} clipped`);
     }
-    // Headroom kept from earlier targets leaves the last frame slightly above the finished model.
-    assert.ok(radius >= finished.radius && radius < finished.radius * 1.15);
+    assert.ok(held > order.length / 2);
+    assert.ok(zoomedIn > 0);
 });
 
-test('a tiny model is never framed tighter than the minimum footprint', () => {
-    const tiny = heightLevel([unit]);
-    const sphere = boxSphere(workingBox(tiny, buildOrder(tiny), 0));
-    assert.ok(sphere.radius >= Math.hypot(MIN_FOOTPRINT / 2, MIN_FOOTPRINT / 2));
+test('alternating left and right pieces share one view, and a distant piece moves it', () => {
+    const at = (id, x, y) => ({ ...unit, id, x, y, w: 1 });
+    const order = [at('a', 0, 0), at('b', 5, 0), at('c', 0, 1), at('d', 5, 1), at('far', 30, 0)];
+    const level = heightLevel(order), first = focusFrame(level, order, 0);
+    for (const placed of [1, 2, 3]) assert.equal(focusFrame(level, order, placed, first), first);
+    const far = focusFrame(level, order, 4, first);
+    assert.notEqual(far, first);
+    assert.equal(far.x, brickPosition(order[4], level).x);
 });
 
-test('view easing approaches the target without overshoot and at any frame rate', () => {
-    const from = { x: 0, y: 2, z: 0, radius: 8 }, to = { x: 0, y: 14, z: 0, radius: 30 };
-    assert.deepEqual(easeFrame(from, to, .016, 0), to);
-    let coarse = from, fine = from;
-    for (let i = 0; i < 10; i++) coarse = easeFrame(coarse, to, .05, .17);
-    for (let i = 0; i < 20; i++) fine = easeFrame(fine, to, .025, .17);
+test('the build view is never wider than the whole model, even when a piece fills it', () => {
+    const tiny = heightLevel([unit]), whole = boxSphere(modelBox(tiny));
+    assert.ok(whole.radius >= Math.hypot(MIN_FOOTPRINT / 2, MIN_FOOTPRINT / 2));
+    assert.deepEqual(focusFrame(tiny, buildOrder(tiny), 0), whole);
+});
+
+test('the model turns only when the next piece is hidden from the current angle', () => {
+    const left = { ...unit, id: 'left', x: 0, y: 4, w: 1 }, right = { ...left, id: 'right', x: 8 };
+    const open = [left, right];
+    for (const yaw of REST_YAWS) for (const placed of [0, 1])
+        assert.equal(restingYaw(heightLevel(open), open, placed, yaw), yaw);
+    // A wall on the camera side covers the last piece; only the far corners see it.
+    const wall = { ...unit, id: 'wall', x: 0, y: 5, w: 9, h: 4 }, behind = { ...unit, id: 'behind', x: 4, y: 4, w: 1 };
+    const walled = [wall, behind], level = heightLevel(walled);
+    const turned = restingYaw(level, walled, 1, REST_YAWS[0]);
+    assert.notEqual(turned, REST_YAWS[0]);
+    assert.ok(targetVisibility(level, walled, 1, turned) > targetVisibility(level, walled, 1, REST_YAWS[0]));
+    assert.equal(restingYaw(level, walled, 1, turned), turned);
+});
+
+test('the view glides to its target without overshoot, at any frame rate, the short way round', () => {
+    const still = () => ({ x: 0, y: 0, z: 0, radius: 0, yaw: 0 });
+    const from = { x: 0, y: 2, z: 0, radius: 8, yaw: 0.2 }, to = { x: 0, y: 14, z: 0, radius: 30, yaw: Math.PI * 2 - 0.2 };
+    const run = (frames, seconds) => {
+        const view = { ...from }, velocity = still();
+        for (let i = 0; i < frames; i++) glideView(view, velocity, to, seconds, 6);
+        return view;
+    };
+    const snapped = { ...from };
+    glideView(snapped, still(), to, .016, 0);
+    assert.deepEqual(snapped, to);
+    const coarse = run(10, .05), fine = run(20, .025);
     assert.ok(Math.abs(coarse.radius - fine.radius) < 1e-9);
     assert.ok(coarse.radius > from.radius && coarse.radius < to.radius && coarse.y < to.y);
+    assert.ok(coarse.yaw > to.yaw && coarse.yaw < from.yaw + Math.PI * 2);
 });
 
 test('gallery cards fit every turn angle and use less room than a sphere fit', () => {

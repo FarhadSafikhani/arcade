@@ -6,7 +6,8 @@ import { mysteryModel, disposeMystery } from './mystery3d';
 import { brickMesh, brickPosition, BRICK_HEIGHT, WHEEL_RADIUS, WHEEL_CENTER_Y, disposeBrick } from './brick3d';
 import { buildOrder, pieceMatches, pileAdditions, SnapBrick, SnapLevel } from './level';
 import { configureOverlayCamera, fitOverlayDepth, overlayRotation, overlayToScreen, screenToOverlay } from './overlay3d';
-import { Box, FrameSphere, boxSphere, easeFrame, fitDistance, fitSpinningBox, modelBox, viewDirection, workingBox } from './camera-fit';
+import { Box, FrameSphere, REST_YAWS, View, boxSphere, fitDistance, fitSpinningBox, focusFrame, glideView, modelBox,
+    restingYaw, viewDirection } from './camera-fit';
 
 interface LooseBrick { brick: SnapBrick; mesh: THREE.Group; body: RAPIER.RigidBody; }
 interface Flight { brick: SnapBrick; mesh: THREE.Group; from: THREE.Vector2; to: THREE.Vector2;
@@ -15,7 +16,9 @@ interface Flight { brick: SnapBrick; mesh: THREE.Group; from: THREE.Vector2; to:
     arcHeight?: number; arcSide?: number; spin?: THREE.Vector3; }
 interface Drag { loose: LooseBrick; overlay: THREE.Group; lastX: number; lastY: number;
     lastTime: number; velocityX: number; velocityY: number;
-    rotationStart: number; fromRotation: THREE.Quaternion; }
+    rotationStart: number; fromRotation: THREE.Quaternion;
+    /** Picked up before the view reached the target, so the glide carries on instead of stopping short. */
+    finishGlide: boolean; }
 
 const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)');
 const HELD_ROTATION_DURATION = 850;
@@ -24,7 +27,9 @@ const SHIMMER_PAUSE_DURATION = 5000;
 const REJECTION_FLASH_DURATION = 420;
 const SHOWCASE_FAST_SPIN = Math.PI * 0.8;
 const SHOWCASE_SLOW_SPIN = Math.PI * 0.12;
-const VIEW_EASE_SECONDS = 0.17;
+/** Glide speeds between pieces and for the pull-back on the finished model; higher is quicker. */
+const FOCUS_GLIDE_RATE = 6.5;
+const FINISH_GLIDE_RATE = 3.5;
 const GRAVITY = 19;
 /** Tuned by ear: the pour feels in sync when it starts this long before the first physical impact. */
 const POUR_LEAD = 800;
@@ -88,14 +93,14 @@ export class SnapScene3D {
     private drag: Drag | null = null;
     private orbitPointer: number | null = null;
     private orbitLastX = 0;
-    private yaw = Math.PI / 4;
-    private restingYaw = Math.PI / 4;
+    private restingYaw = REST_YAWS[0];
     private orbiting = false;
     /** Whole finished model, shown while the intro plays. */
     private viewFullBox: Box | null = null;
-    /** Grow-only region around what has been built, so the camera only ever zooms out mid-build. */
-    private viewBox: Box | null = null;
-    private view: FrameSphere = { x: 0, y: 2, z: 0, radius: 8 };
+    /** Close-up on the next piece; holds still while neighboring pieces stay comfortably inside it. */
+    private focus: FrameSphere | null = null;
+    private view: View = { x: 0, y: 2, z: 0, radius: 8, yaw: REST_YAWS[0] };
+    private viewVelocity: View = { x: 0, y: 0, z: 0, radius: 0, yaw: 0 };
     private showcasing = false;
     private revealRemaining = 0;
     private showcaseAutoSpin = false;
@@ -302,7 +307,8 @@ export class SnapScene3D {
         this.interactive = !intro;
         this.introDone = onIntroDone;
         this.viewFullBox = modelBox(level);
-        this.viewBox = workingBox(level, this.order, placedIds.length);
+        this.focus = focusFrame(level, this.order, placedIds.length);
+        this.restingYaw = restingYaw(level, this.order, placedIds.length, REST_YAWS[0]);
         const placed = new Set(placedIds);
         const remaining = this.order.filter(brick => !placed.has(brick.id));
         const initialPile = pileAdditions([], remaining, this.order.slice(placedIds.length));
@@ -327,11 +333,32 @@ export class SnapScene3D {
             onIntroDone();
         }
         this.view = this.desiredView();
+        this.viewVelocity = { x: 0, y: 0, z: 0, radius: 0, yaw: 0 };
     }
 
-    /** The intro shows the whole model; play frames only what has been built plus the next piece. */
-    private desiredView(): FrameSphere {
-        return boxSphere(this.interactive ? this.viewBox! : this.viewFullBox!);
+    /** The intro and the finished model show everything; play looks closely at the next piece. */
+    private desiredView(): View {
+        if (this.showcasing) {
+            const { center, radius } = this.showcaseBounds;
+            return { x: center.x, y: center.y, z: center.z, radius, yaw: this.view.yaw };
+        }
+        // A held piece is aimed at what is on screen, so the frame stays put until it is released.
+        const frame = this.drag && !this.drag.finishGlide ? this.view :
+            this.interactive ? this.focus! : boxSphere(this.viewFullBox!);
+        return { ...frame, yaw: this.orbiting ? this.view.yaw : this.restingYaw };
+    }
+
+    private moveView(delta: number): void {
+        const target = this.desiredView();
+        glideView(this.view, this.viewVelocity, target, delta,
+            REDUCED_MOTION.matches ? 0 : this.showcasing ? FINISH_GLIDE_RATE : FOCUS_GLIDE_RATE);
+        // The completion spin waits for the pull-back to reach the whole model.
+        if (!this.showcasing || this.orbiting || !this.showcaseAutoSpin ||
+            Math.abs(this.view.radius - target.radius) > target.radius * 0.02) return;
+        const easing = THREE.MathUtils.smoothstep(this.revealRemaining, 0, Math.PI);
+        const speed = THREE.MathUtils.lerp(SHOWCASE_SLOW_SPIN, SHOWCASE_FAST_SPIN, easing);
+        this.view.yaw += delta * speed;
+        this.revealRemaining = Math.max(0, this.revealRemaining - delta * speed);
     }
 
     private clearMystery(): void {
@@ -348,7 +375,6 @@ export class SnapScene3D {
             this.modelElement.releasePointerCapture(this.orbitPointer);
         this.orbitPointer = null;
         this.orbiting = false;
-        this.yaw = this.restingYaw;
         this.clearMystery();
         if (this.drag) disposeBrick(this.drag.overlay);
         this.drag = null;
@@ -382,6 +408,7 @@ export class SnapScene3D {
         new THREE.Box3().setFromObject(this.modelGroup).getBoundingSphere(this.showcaseBounds);
         this.revealRemaining = REDUCED_MOTION.matches ? 0 : Math.PI * 2;
         this.showcaseAutoSpin = !REDUCED_MOTION.matches;
+        this.viewVelocity.yaw = 0;
         this.resize();
     }
 
@@ -389,14 +416,14 @@ export class SnapScene3D {
         if (!this.showcasing) return;
         this.revealRemaining = 0;
         this.showcaseAutoSpin = false;
-        this.yaw += amount;
+        this.view.yaw += amount;
     }
 
     resetShowcase(): void {
         if (!this.showcasing) return;
         this.revealRemaining = 0;
         this.showcaseAutoSpin = false;
-        this.yaw = this.restingYaw;
+        this.view.yaw = this.restingYaw;
     }
 
     private spawnLoose(brick: SnapBrick, intro = false, landingPosition?: THREE.Vector3): void {
@@ -501,7 +528,8 @@ export class SnapScene3D {
     updateTarget(): void {
         this.clearTarget();
         if (!this.level) return;
-        this.viewBox = workingBox(this.level, this.order, this.placedIds.length, this.viewBox);
+        this.focus = focusFrame(this.level, this.order, this.placedIds.length, this.focus);
+        this.restingYaw = restingYaw(this.level, this.order, this.placedIds.length, this.restingYaw);
         if (this.placedIds.length >= this.order.length) return;
         const target = this.order[this.placedIds.length];
         const color = this.level.palette[target.color];
@@ -560,11 +588,6 @@ export class SnapScene3D {
         this.ghost.add(this.targetShimmer);
         this.ghost.position.copy(brickPosition(target, this.level));
         this.modelGroup.add(this.ghost);
-        const position = this.ghost.position;
-        const options = [Math.PI / 4, 3 * Math.PI / 4, 5 * Math.PI / 4, 7 * Math.PI / 4];
-        this.restingYaw = options.reduce((best, yaw) =>
-            Math.sin(yaw) * position.x + Math.cos(yaw) * position.z >
-            Math.sin(best) * position.x + Math.cos(best) * position.z ? yaw : best, options[0]);
     }
 
     getRemaining(): number { return this.loose.size; }
@@ -596,11 +619,12 @@ export class SnapScene3D {
         this.orbitPointer = event.pointerId;
         this.orbitLastX = event.clientX;
         this.orbiting = true;
+        this.viewVelocity.yaw = 0;
         this.modelElement.setPointerCapture(event.pointerId);
     };
     private modelMove = (event: PointerEvent): void => {
         if (this.orbitPointer !== event.pointerId) return;
-        this.yaw -= (event.clientX - this.orbitLastX) * 0.01;
+        this.view.yaw -= (event.clientX - this.orbitLastX) * 0.01;
         this.orbitLastX = event.clientX;
     };
     private modelUp = (event: PointerEvent): void => {
@@ -649,9 +673,11 @@ export class SnapScene3D {
         overlay.quaternion.copy(overlayRotation(this.pileCamera, picked.mesh.quaternion));
         overlay.scale.setScalar(24);
         this.overlayScene.add(overlay);
+        const finishGlide = focusFrame(this.level!, this.order, this.placedIds.length, this.view) !== this.view;
+        if (!finishGlide) this.viewVelocity = { x: 0, y: 0, z: 0, radius: 0, yaw: this.viewVelocity.yaw };
         this.drag = { loose: picked, overlay, lastX: event.clientX, lastY: event.clientY,
             lastTime: performance.now(), velocityX: 0, velocityY: 0,
-            rotationStart: performance.now(), fromRotation: overlay.quaternion.clone() };
+            rotationStart: performance.now(), fromRotation: overlay.quaternion.clone(), finishGlide };
         this.moveDrag(event);
     };
 
@@ -798,23 +824,10 @@ export class SnapScene3D {
                 this.hintBeacon.position.set(position.x, height + 1.15 + Math.sin(now / 120) * 0.12, position.z);
                 this.hintMarker.scale.setScalar(1 + 0.09 * Math.sin(now / 100));
             }
-            if (this.showcasing && !this.orbiting && this.showcaseAutoSpin) {
-                const easing = THREE.MathUtils.smoothstep(this.revealRemaining, 0, Math.PI);
-                const speed = THREE.MathUtils.lerp(SHOWCASE_SLOW_SPIN, SHOWCASE_FAST_SPIN, easing);
-                this.yaw += delta * speed;
-                this.revealRemaining = Math.max(0, this.revealRemaining - delta * speed);
-                if (REDUCED_MOTION.matches) this.showcaseAutoSpin = false;
-            } else if (!this.orbiting && !this.showcasing) {
-                const difference = Math.atan2(Math.sin(this.restingYaw - this.yaw), Math.cos(this.restingYaw - this.yaw));
-                this.yaw += difference * Math.min(1, delta * 4.5);
-            }
-            // A held piece is projected against this camera, so the frame stays put until it is released.
-            if (!this.drag) this.view = easeFrame(this.view, this.desiredView(), delta,
-                REDUCED_MOTION.matches ? 0 : VIEW_EASE_SECONDS);
-            const { center, radius } = this.showcaseBounds;
-            const frame = this.showcasing ? { x: center.x, y: center.y, z: center.z, radius } : this.view;
+            this.moveView(delta);
+            const frame = this.view;
             // Fit a bounding sphere so even a long model stays in frame at every angle.
-            const direction = viewDirection(this.yaw);
+            const direction = viewDirection(frame.yaw);
             const distance = fitDistance(frame.radius, this.modelCamera.fov, this.modelCamera.aspect);
             this.modelCamera.position.set(frame.x + direction.x * distance, frame.y + direction.y * distance,
                 frame.z + direction.z * distance);

@@ -148,18 +148,64 @@ test('height-2 mystery volumes and camera framing include the top layer', async 
     disposeMystery(mystery);
     const scene = sceneHarness();
     scene.startLevel(level, [], false, () => {});
-    assert.ok(scene.viewBox.max.y >= 2 * BRICK_HEIGHT);
+    assert.ok(scene.view.y + scene.view.radius >= 2 * BRICK_HEIGHT);
     assert.ok(scene.viewFullBox.max.y >= 2 * BRICK_HEIGHT);
 });
 
-test('the intro frames the whole model, then play frames only what is built', () => {
-    const bigBen = catalog.find(level => level.id === 'big-ben');
+test('the intro frames the whole model, then play looks closely at the next piece', () => {
+    const tower = catalog.find(level => level.id === 'cn-tower');
     const scene = sceneHarness();
-    scene.startLevel(bigBen, [], true, () => {});
+    scene.startLevel(tower, [], true, () => {});
     const introRadius = scene.view.radius;
     assert.equal(scene.desiredView().radius, introRadius);
     scene.finishIntro();
     assert.ok(scene.desiredView().radius < introRadius / 2);
+    // Resuming near the top starts on the target there, not at the base.
+    const placed = scene.order.slice(0, -1).map(brick => brick.id);
+    const resumed = sceneHarness();
+    resumed.startLevel(tower, placed, false, () => {});
+    const target = brickPosition(resumed.order.at(-1), tower);
+    assert.ok(Math.hypot(resumed.view.x - target.x, resumed.view.y - target.y, resumed.view.z - target.z) < resumed.view.radius);
+});
+
+test('a held piece freezes the frame unless the view is still on its way to the target', () => {
+    const scene = sceneHarness();
+    scene.startLevel(catalog.find(level => level.id === 'big-ben'), [], false, () => {});
+    scene.focus = { ...scene.focus, x: scene.focus.x + 10 };
+    const before = { ...scene.view };
+    scene.drag = { finishGlide: false };
+    for (let i = 0; i < 60; i++) scene.moveView(1 / 60);
+    assert.deepEqual(scene.view, before);
+    scene.drag = { finishGlide: true };
+    for (let i = 0; i < 180; i++) scene.moveView(1 / 60);
+    assert.ok(Math.abs(scene.view.x - scene.focus.x) < 0.01);
+});
+
+test('finishing eases out to the whole model at the current angle before the spin starts', () => {
+    const scene = sceneHarness();
+    const bigBen = catalog.find(level => level.id === 'big-ben');
+    Object.assign(scene, { clearTarget() {}, showcaseBounds: new THREE.Sphere() });
+    scene.startLevel(bigBen, bigBen.buildSequence ?? bigBen.bricks.map(brick => brick.id), false, () => {});
+    scene.view = { x: 0, y: 20, z: 0, radius: 6, yaw: 1 };
+    scene.showcase();
+    const whole = scene.showcaseBounds.radius;
+    let radius = scene.view.radius;
+    assert.equal(radius, 6);
+    for (let i = 0; i < 600 && scene.view.yaw === 1; i++) {
+        scene.moveView(1 / 60);
+        assert.ok(scene.view.radius >= radius);
+        radius = scene.view.radius;
+    }
+    assert.ok(radius > whole * 0.97, 'the spin started before the pull-back finished');
+    assert.ok(scene.view.yaw > 1);
+    reducedMotion.matches = true;
+    try {
+        scene.view = { x: 0, y: 20, z: 0, radius: 6, yaw: 1 };
+        scene.showcase();
+        scene.moveView(1 / 60);
+        assert.equal(scene.view.radius, whole);
+        assert.equal(scene.view.yaw, 1);
+    } finally { reducedMotion.matches = false; }
 });
 
 test('mystery intro hides finished bricks and launches every piece in one burst', () => {

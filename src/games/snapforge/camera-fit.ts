@@ -5,8 +5,20 @@ export interface Vec3 { x: number; y: number; z: number; }
 export interface Box { min: Vec3; max: Vec3; }
 export interface FrameSphere extends Vec3 { radius: number; }
 
-/** Never frame a smaller footprint than this, so the first plate of a tiny model does not fill the view. */
+/** Footprint the whole-model frame always allows for, so a tiny model does not fill the view. */
 export const MIN_FOOTPRINT = 8;
+/** Closest the build view gets: room for a small piece and what it attaches to. */
+export const FOCUS_RADIUS = 6.5;
+/** Surroundings kept around a piece too big for the closest view. */
+const FOCUS_SURROUNDINGS = 3;
+/** The view holds still while the target stays within this share of the frame... */
+const DEAD_ZONE = 0.8;
+/** ...unless the frame is this much wider than the target needs. */
+const LOOSEST_FRAME = 1.4;
+/** A target showing less of itself than this is hard to see, and worth turning the model for. */
+const ENOUGH_VISIBLE = 0.2;
+/** The four corner views the model rests at. */
+export const REST_YAWS = [Math.PI / 4, 3 * Math.PI / 4, 5 * Math.PI / 4, 7 * Math.PI / 4];
 /** Camera rise over run; shared by the build view and the gallery so both read as the same angle. */
 export const VIEW_RISE = 0.62;
 
@@ -47,20 +59,89 @@ export function modelBox(level: SnapLevel): Box {
 }
 
 /**
- * What the player is working on: the footprint, every placed brick, the target, and one layer of headroom.
- * Passing the previous box makes the result grow-only, so the view never zooms back in mid-build.
+ * Where the build view looks for the next piece: close enough to work on, never wider than the whole model. Passing the
+ * current frame keeps it while the target sits comfortably inside. A new frame is centered on the target together with
+ * the pieces right after it that fit just as comfortably, so alternating left and right pieces share one view.
  */
-export function workingBox(level: SnapLevel, order: SnapBrick[], placedCount: number, previous: Box | null = null): Box {
-    const size = footprint(level);
-    let box = previous ?? floorBox(size);
-    for (const brick of order.slice(0, placedCount)) box = union(box, brickBox(brick, size));
-    const target = order[placedCount];
-    if (target) {
-        const targetBox = brickBox(target, size);
-        targetBox.max.y += BRICK_HEIGHT;
-        box = union(box, targetBox);
+export function focusFrame(level: SnapLevel, order: SnapBrick[], placedCount: number,
+    current: FrameSphere | null = null): FrameSphere {
+    const whole = boxSphere(modelBox(level)), size = footprint(level);
+    const pieces = order.slice(placedCount, placedCount + 12).map(brick => brickBox(brick, size));
+    if (!pieces.length) return current ?? whole;
+    const wanted = (piece: Box) => Math.max(FOCUS_RADIUS, boxSphere(piece).radius + FOCUS_SURROUNDINGS);
+    const comfortable = (box: Box, frame: FrameSphere) => {
+        const piece = boxSphere(box);
+        return frame.radius <= wanted(box) * LOOSEST_FRAME &&
+            Math.hypot(piece.x - frame.x, piece.y - frame.y, piece.z - frame.z) + piece.radius <= frame.radius * DEAD_ZONE;
+    };
+    if (current && comfortable(pieces[0], current)) return current;
+    const radius = wanted(pieces[0]);
+    if (radius >= whole.radius) return whole;
+    let group = pieces[0], frame = { ...boxSphere(group), radius };
+    for (let count = 2; count <= pieces.length; count++) {
+        group = union(group, pieces[count - 1]);
+        const wider = { ...boxSphere(group), radius };
+        if (!pieces.slice(0, count).every(piece => comfortable(piece, wider))) break;
+        frame = wider;
     }
-    return box;
+    return frame;
+}
+
+function rayHits(from: Vec3, direction: Vec3, box: Box): boolean {
+    let near = 0, far = Infinity;
+    for (const axis of ['x', 'y', 'z'] as const) {
+        const a = (box.min[axis] - from[axis]) / direction[axis], b = (box.max[axis] - from[axis]) / direction[axis];
+        near = Math.max(near, Math.min(a, b));
+        far = Math.min(far, Math.max(a, b));
+    }
+    return far - near > 1e-6;
+}
+
+/** Share of the target's camera-facing surface that the placed bricks leave uncovered at an orbit angle. */
+export function targetVisibility(level: SnapLevel, order: SnapBrick[], placedCount: number, yaw: number): number {
+    const size = footprint(level), target = brickBox(order[placedCount], size), toCamera = viewDirection(yaw);
+    const placed = order.slice(0, placedCount).map(brick => brickBox(brick, size));
+    const axes = ['x', 'y', 'z'] as const;
+    let seen = 0, total = 0;
+    for (const facing of axes) {
+        const [u, v] = axes.filter(axis => axis !== facing);
+        const spanU = target.max[u] - target.min[u], spanV = target.max[v] - target.min[v];
+        const weight = Math.abs(toCamera[facing]) * spanU * spanV;
+        for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+            const point: Vec3 = { x: 0, y: 0, z: 0 };
+            point[facing] = toCamera[facing] > 0 ? target.max[facing] : target.min[facing];
+            point[u] = target.min[u] + spanU * (i + 0.5) / 4;
+            point[v] = target.min[v] + spanV * (j + 0.5) / 4;
+            total += weight;
+            if (!placed.some(box => rayHits(point, toCamera, box))) seen += weight;
+        }
+    }
+    return seen / total;
+}
+
+/**
+ * Keeps the current resting angle while the next piece can be seen from it. When it must turn, it takes the corner
+ * that stays good for the most upcoming pieces, then the smaller turn.
+ */
+export function restingYaw(level: SnapLevel, order: SnapBrick[], placedCount: number, current: number): number {
+    if (!order[placedCount]) return current;
+    const visible = targetVisibility(level, order, placedCount, current);
+    if (visible >= ENOUGH_VISIBLE) return current;
+    const others = REST_YAWS.filter(yaw => yaw !== current)
+        .map(yaw => ({ yaw, visible: targetVisibility(level, order, placedCount, yaw) }));
+    const best = Math.max(...others.map(option => option.visible));
+    // A piece hidden from everywhere is no reason to turn.
+    if (best < visible + 0.15) return current;
+    let choice = current, score = -Infinity;
+    for (const option of others) {
+        if (option.visible < Math.min(ENOUGH_VISIBLE, best)) continue;
+        let run = 1;
+        while (run < 12 && order[placedCount + run] &&
+            targetVisibility(level, order, placedCount + run, option.yaw) >= ENOUGH_VISIBLE) run++;
+        const value = run + (1 + Math.cos(option.yaw - current)) / 4;
+        if (value > score) { choice = option.yaw; score = value; }
+    }
+    return choice;
 }
 
 export function boxSphere(box: Box): FrameSphere {
@@ -110,10 +191,19 @@ export function viewDirection(yaw: number): Vec3 {
     return { x: Math.sin(yaw) / length, y: VIEW_RISE / length, z: Math.cos(yaw) / length };
 }
 
-/** Frame-rate independent exponential approach; a zero time constant snaps. */
-export function easeFrame(current: FrameSphere, target: FrameSphere, seconds: number, timeConstant: number): FrameSphere {
-    const blend = timeConstant <= 0 ? 1 : 1 - Math.exp(-Math.max(0, seconds) / timeConstant);
-    const step = (from: number, to: number) => Math.abs(to - from) < 1e-3 ? to : from + (to - from) * blend;
-    return { x: step(current.x, target.x), y: step(current.y, target.y), z: step(current.z, target.z),
-        radius: step(current.radius, target.radius) };
+export interface View extends FrameSphere { yaw: number; }
+
+/**
+ * One frame of a critically damped glide: starts and stops gently at any frame rate, and carries its speed into a new
+ * target. Mutates `view` and `velocity`; a zero rate snaps. Yaw takes the short way round.
+ */
+export function glideView(view: View, velocity: View, target: View, seconds: number, rate: number): void {
+    const decay = Math.exp(-rate * seconds);
+    for (const key of ['x', 'y', 'z', 'radius', 'yaw'] as const) {
+        let offset = view[key] - target[key];
+        if (key === 'yaw') offset = Math.atan2(Math.sin(offset), Math.cos(offset));
+        const push = velocity[key] + rate * offset;
+        view[key] = rate <= 0 ? target[key] : target[key] + (offset + push * seconds) * decay;
+        velocity[key] = rate <= 0 ? 0 : (velocity[key] - rate * push * seconds) * decay;
+    }
 }
