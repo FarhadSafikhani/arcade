@@ -75,6 +75,7 @@ class SnapforgeGame {
     private introSources = new Map<AudioBufferSourceNode, GainNode>();
     private introGeneration = 0;
     private devSnap: HTMLButtonElement | null = null;
+    private devReset: HTMLButtonElement | null = null;
     private devFinish: HTMLButtonElement | null = null;
     private devMusic: HTMLButtonElement | null = null;
     private devPop: HTMLButtonElement | null = null;
@@ -239,6 +240,11 @@ class SnapforgeGame {
         this.devSnap.textContent = 'Snap next piece';
         this.devSnap.disabled = this.devSnapDisabled;
         this.devSnap.addEventListener('click', () => this.scene?.snapNextPiece());
+        this.devReset = document.createElement('button');
+        this.devReset.type = 'button';
+        this.devReset.textContent = 'Reset model';
+        this.devReset.disabled = !this.current;
+        this.devReset.addEventListener('click', () => this.resetModel());
         this.devFinish = document.createElement('button');
         this.devFinish.type = 'button';
         this.devFinish.textContent = 'Finish model';
@@ -287,10 +293,18 @@ class SnapforgeGame {
         this.devPop.type = 'button';
         this.devPop.addEventListener('click', () => this.popDevPanel());
         this.updateDevPopLabel();
-        actions.append(this.devSnap, this.devFinish, unlockAll, reset, this.devMusic, viewAll, this.devPop);
+        actions.append(this.devSnap, this.devReset, this.devFinish, unlockAll, reset, this.devMusic, viewAll, this.devPop);
         panel.append(toggle, actions);
         this.devPanel = panel;
         this.root.appendChild(panel);
+    }
+    /** Fresh start for the open model only; every other model keeps its progress. */
+    private resetModel(): void {
+        const level = this.current;
+        if (!level) return;
+        this.progress.completed = this.progress.completed.filter(id => id !== level.id);
+        this.progress.seenIntro = this.progress.seenIntro.filter(id => id !== level.id);
+        this.startLevel(level, false);
     }
     private updateDevMusic(): void {
         if (!this.devMusic) return;
@@ -369,6 +383,7 @@ class SnapforgeGame {
         this.devSnapDisabled = snapDisabled;
         this.devFinishDisabled = finishDisabled;
         if (this.devSnap) this.devSnap.disabled = snapDisabled;
+        if (this.devReset) this.devReset.disabled = !this.current;
         if (this.devFinish) this.devFinish.disabled = finishDisabled;
     }
     /** Moves the live dev panel into a child window. Closing that window docks it again. */

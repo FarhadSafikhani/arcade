@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "arcade", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "--no-open"], "port": 3000 }
+  ]
+}
