@@ -4,8 +4,8 @@
   "description": "An upright triangular watermelon wedge with a curved green rind, pale inner edge and black seeds on both red faces.",
   "collection": "fruit",
   "order": 4,
-  "version": 3,
-  "targetParts": 36,
+  "version": 4,
+  "targetParts": 47,
   "palette": {
     "rind": "#328444",
     "pith": "#D8EBA0",

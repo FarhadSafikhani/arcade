@@ -4,8 +4,8 @@
   "description": "A red fire engine with a glazed crew cab, side equipment lockers, roof beacons and a long open-rung silver ladder.",
   "collection": "car",
   "order": 6,
-  "version": 1,
-  "targetParts": 80,
+  "version": 2,
+  "targetParts": 120,
   "palette": {
     "body": "#E83E35",
     "black": "#232733",
@@ -352,6 +352,16 @@
       "y": 2,
       "z": 8,
       "w": 4,
+      "d": 4,
+      "h": 1,
+      "color": "black"
+    },
+    {
+      "name": "ladder-rest",
+      "x": 18,
+      "y": 2,
+      "z": 8,
+      "w": 2,
       "d": 4,
       "h": 1,
       "color": "black"

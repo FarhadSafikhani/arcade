@@ -10,3 +10,7 @@ Every new sticker story page must ship with ambience authored for its background
 
 
 
+
+# Snapforge models
+
+Every new or redesigned model uses the small-brick style: no piece over 8 studs long or 16 studs in area, with only a flat ground plate exempt. The compiler enforces it. Read `docs/design.md` and `src/games/snapforge/AUTHORING.md` before touching a recipe, and never add a model to the compiler's `originalStyle` list.

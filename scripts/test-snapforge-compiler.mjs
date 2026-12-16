@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import ts from 'typescript';
-import { compileRecipe, expandRecipe, brickCells, standardSize } from './snapforge-compiler.mjs';
+import { compileRecipe, expandRecipe, brickCells, standardSize, pieceLimit } from './snapforge-compiler.mjs';
 
 const source = readFileSync(new URL('../src/games/snapforge/level.ts', import.meta.url), 'utf8');
 const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText;
@@ -95,6 +95,36 @@ test('custom rectangles are allowed, protected boundaries retained, and no artif
     const protectedInput = recipe([box('base', 0, 0, 0, 2, 2, 1),
         box('top-left', 0, 0, 1, 1, 2, 1, { protected: true }), box('top-right', 1, 0, 1, 1, 2, 1, { protected: true })]);
     assert.equal(compileRecipe(protectedInput).level.bricks.length, 3);
+});
+
+test('oversized slabs split into connected mirrored pieces that keep every cell', () => {
+    // The wide deck overhangs a narrow keel on every side, so largest-first packing alone strands its edges.
+    const input = recipe([box('keel', 2, 2, 0, 20, 6, 1), box('deck', 0, 0, 1, 24, 10, 1, { protected: true }),
+        box('cap', 2, 1, 2, 20, 8, 1, { protected: true })], { symmetry: { axis: 'y', plane: 5 } });
+    const { level, report } = compileRecipe(input);
+    assert.deepEqual(report.oversizedParts, []);
+    for (const b of level.bricks) {
+        assert.ok(Math.max(b.w, b.d) <= pieceLimit.side && b.w * b.d <= pieceLimit.area);
+        assert.ok(level.bricks.some(o => o.x === b.x && o.y === 10 - b.y - b.d && o.z === b.z && o.w === b.w && o.d === b.d));
+    }
+    assert.deepEqual(level.bricks.flatMap(brickCells).sort(), [...expandRecipe(input).keys()].sort());
+    assert.deepEqual(compileRecipe(input).level, level);
+});
+
+test('only a declared one-layer ground plate may exceed the piece limit', () => {
+    const plate = extras => recipe([box('ground', 0, 0, 0, 18, 18, 1, extras), box('hut', 4, 4, 1, 4, 4, 2)]);
+    assert.throws(() => compileRecipe(plate({})), /Support failure/);
+    const { level } = compileRecipe(plate({ oversize: 'one-piece ground plate' }));
+    assert.deepEqual(level.bricks.map(b => [b.w, b.d]), [[18, 18], [4, 4]]);
+    assert.throws(() => compileRecipe(plate({ oversize: '' })), /needs a reason/);
+    assert.throws(() => compileRecipe(recipe([box('base', 0, 0, 0, 4, 4, 1), box('roof', 0, 0, 1, 12, 4, 1, { oversize: 'roof' })])),
+        /only for a one-layer ground plate/);
+});
+
+test('splitting a wide slab uses wide bricks rather than one-stud strips', () => {
+    const { level } = compileRecipe(recipe([box('slab', 0, 0, 0, 12, 6, 1), box('top', 0, 0, 1, 12, 6, 1, { protected: true })],
+        { symmetry: { axis: 'y', plane: 3 } }));
+    assert.ok(level.bricks.length > 2 && level.bricks.every(b => Math.min(b.w, b.d) > 1));
 });
 
 test('rejects unsupported and side-only connected models without adding cells', () => {

@@ -24,7 +24,8 @@
       "w": 24,
       "d": 16,
       "h": 1,
-      "color": "plaza"
+      "color": "plaza",
+      "oversize": "one-piece ground plate"
     },
     {
       "name": "west-south-swept-foot-0",

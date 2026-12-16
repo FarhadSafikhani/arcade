@@ -4,9 +4,9 @@
   "description": "A long red gambrel-roof barn with white cross-braced hayloft doors.",
   "collection": "farm",
   "order": 5,
-  "version": 4,
-  "targetParts": 87,
-  "vetted": 1,
+  "version": 5,
+  "targetParts": 139,
+  "vetted": 0,
   "palette": {
     "red": "#B93934",
     "door": "#852E2A",
@@ -81,7 +81,7 @@
       "y": 2,
       "z": 1,
       "w": 1,
-      "d": 20,
+      "d": 8,
       "h": 2,
       "color": "red"
     },
@@ -91,12 +91,52 @@
       "y": 2,
       "z": 1,
       "w": 1,
-      "d": 20,
+      "d": 8,
       "h": 2,
       "color": "red"
     },
     {
       "id": "brick-009",
+      "x": 1,
+      "y": 10,
+      "z": 1,
+      "w": 1,
+      "d": 8,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-010",
+      "x": 14,
+      "y": 10,
+      "z": 1,
+      "w": 1,
+      "d": 8,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-011",
+      "x": 1,
+      "y": 18,
+      "z": 1,
+      "w": 1,
+      "d": 4,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-012",
+      "x": 14,
+      "y": 18,
+      "z": 1,
+      "w": 1,
+      "d": 4,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-013",
       "x": 1,
       "y": 22,
       "z": 1,
@@ -106,17 +146,37 @@
       "color": "white"
     },
     {
-      "id": "brick-010",
+      "id": "brick-014",
       "x": 2,
       "y": 22,
       "z": 1,
-      "w": 12,
+      "w": 2,
+      "d": 1,
+      "h": 4,
+      "color": "red"
+    },
+    {
+      "id": "brick-015",
+      "x": 4,
+      "y": 22,
+      "z": 1,
+      "w": 8,
       "d": 1,
       "h": 2,
       "color": "red"
     },
     {
-      "id": "brick-011",
+      "id": "brick-016",
+      "x": 12,
+      "y": 22,
+      "z": 1,
+      "w": 2,
+      "d": 1,
+      "h": 4,
+      "color": "red"
+    },
+    {
+      "id": "brick-017",
       "x": 14,
       "y": 22,
       "z": 1,
@@ -126,7 +186,7 @@
       "color": "white"
     },
     {
-      "id": "brick-012",
+      "id": "brick-018",
       "x": 2,
       "y": 1,
       "z": 3,
@@ -136,7 +196,7 @@
       "color": "door"
     },
     {
-      "id": "brick-013",
+      "id": "brick-019",
       "x": 9,
       "y": 1,
       "z": 3,
@@ -146,78 +206,68 @@
       "color": "door"
     },
     {
-      "id": "brick-014",
-      "x": 1,
-      "y": 2,
-      "z": 3,
-      "w": 1,
-      "d": 2,
-      "h": 2,
-      "color": "red"
-    },
-    {
-      "id": "brick-015",
-      "x": 14,
-      "y": 2,
-      "z": 3,
-      "w": 1,
-      "d": 2,
-      "h": 2,
-      "color": "red"
-    },
-    {
-      "id": "brick-016",
-      "x": 1,
-      "y": 4,
-      "z": 3,
-      "w": 1,
-      "d": 1,
-      "h": 2,
-      "color": "white"
-    },
-    {
-      "id": "brick-017",
-      "x": 14,
-      "y": 4,
-      "z": 3,
-      "w": 1,
-      "d": 1,
-      "h": 2,
-      "color": "white"
-    },
-    {
-      "id": "brick-018",
-      "x": 1,
-      "y": 5,
-      "z": 3,
-      "w": 1,
-      "d": 3,
-      "h": 2,
-      "color": "red"
-    },
-    {
-      "id": "brick-019",
-      "x": 14,
-      "y": 5,
-      "z": 3,
-      "w": 1,
-      "d": 3,
-      "h": 2,
-      "color": "red"
-    },
-    {
       "id": "brick-020",
       "x": 1,
-      "y": 8,
+      "y": 2,
       "z": 3,
       "w": 1,
-      "d": 1,
+      "d": 2,
       "h": 2,
-      "color": "white"
+      "color": "red"
     },
     {
       "id": "brick-021",
       "x": 14,
+      "y": 2,
+      "z": 3,
+      "w": 1,
+      "d": 2,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-022",
+      "x": 1,
+      "y": 4,
+      "z": 3,
+      "w": 1,
+      "d": 1,
+      "h": 2,
+      "color": "white"
+    },
+    {
+      "id": "brick-023",
+      "x": 14,
+      "y": 4,
+      "z": 3,
+      "w": 1,
+      "d": 1,
+      "h": 2,
+      "color": "white"
+    },
+    {
+      "id": "brick-024",
+      "x": 1,
+      "y": 5,
+      "z": 3,
+      "w": 1,
+      "d": 3,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-025",
+      "x": 14,
+      "y": 5,
+      "z": 3,
+      "w": 1,
+      "d": 3,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-026",
+      "x": 1,
       "y": 8,
       "z": 3,
       "w": 1,
@@ -226,78 +276,78 @@
       "color": "white"
     },
     {
-      "id": "brick-022",
-      "x": 1,
-      "y": 9,
-      "z": 3,
-      "w": 1,
-      "d": 3,
-      "h": 2,
-      "color": "red"
-    },
-    {
-      "id": "brick-023",
-      "x": 14,
-      "y": 9,
-      "z": 3,
-      "w": 1,
-      "d": 3,
-      "h": 2,
-      "color": "red"
-    },
-    {
-      "id": "brick-024",
-      "x": 1,
-      "y": 12,
-      "z": 3,
-      "w": 1,
-      "d": 1,
-      "h": 2,
-      "color": "white"
-    },
-    {
-      "id": "brick-025",
-      "x": 14,
-      "y": 12,
-      "z": 3,
-      "w": 1,
-      "d": 1,
-      "h": 2,
-      "color": "white"
-    },
-    {
-      "id": "brick-026",
-      "x": 1,
-      "y": 13,
-      "z": 3,
-      "w": 1,
-      "d": 3,
-      "h": 2,
-      "color": "red"
-    },
-    {
       "id": "brick-027",
       "x": 14,
-      "y": 13,
+      "y": 8,
       "z": 3,
       "w": 1,
-      "d": 3,
+      "d": 1,
       "h": 2,
-      "color": "red"
+      "color": "white"
     },
     {
       "id": "brick-028",
       "x": 1,
-      "y": 16,
+      "y": 9,
       "z": 3,
       "w": 1,
-      "d": 1,
+      "d": 3,
       "h": 2,
-      "color": "white"
+      "color": "red"
     },
     {
       "id": "brick-029",
       "x": 14,
+      "y": 9,
+      "z": 3,
+      "w": 1,
+      "d": 3,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-030",
+      "x": 1,
+      "y": 12,
+      "z": 3,
+      "w": 1,
+      "d": 1,
+      "h": 2,
+      "color": "white"
+    },
+    {
+      "id": "brick-031",
+      "x": 14,
+      "y": 12,
+      "z": 3,
+      "w": 1,
+      "d": 1,
+      "h": 2,
+      "color": "white"
+    },
+    {
+      "id": "brick-032",
+      "x": 1,
+      "y": 13,
+      "z": 3,
+      "w": 1,
+      "d": 3,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-033",
+      "x": 14,
+      "y": 13,
+      "z": 3,
+      "w": 1,
+      "d": 3,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-034",
+      "x": 1,
       "y": 16,
       "z": 3,
       "w": 1,
@@ -306,77 +356,87 @@
       "color": "white"
     },
     {
-      "id": "brick-030",
-      "x": 1,
-      "y": 17,
-      "z": 3,
-      "w": 1,
-      "d": 3,
-      "h": 2,
-      "color": "red"
-    },
-    {
-      "id": "brick-031",
-      "x": 14,
-      "y": 17,
-      "z": 3,
-      "w": 1,
-      "d": 3,
-      "h": 2,
-      "color": "red"
-    },
-    {
-      "id": "brick-032",
-      "x": 1,
-      "y": 20,
-      "z": 3,
-      "w": 1,
-      "d": 1,
-      "h": 2,
-      "color": "white"
-    },
-    {
-      "id": "brick-033",
-      "x": 14,
-      "y": 20,
-      "z": 3,
-      "w": 1,
-      "d": 1,
-      "h": 2,
-      "color": "white"
-    },
-    {
-      "id": "brick-034",
-      "x": 1,
-      "y": 21,
-      "z": 3,
-      "w": 1,
-      "d": 1,
-      "h": 2,
-      "color": "red"
-    },
-    {
       "id": "brick-035",
       "x": 14,
-      "y": 21,
+      "y": 16,
       "z": 3,
       "w": 1,
       "d": 1,
       "h": 2,
-      "color": "red"
+      "color": "white"
     },
     {
       "id": "brick-036",
-      "x": 2,
-      "y": 22,
+      "x": 1,
+      "y": 17,
       "z": 3,
-      "w": 12,
-      "d": 1,
+      "w": 1,
+      "d": 3,
       "h": 2,
       "color": "red"
     },
     {
       "id": "brick-037",
+      "x": 14,
+      "y": 17,
+      "z": 3,
+      "w": 1,
+      "d": 3,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-038",
+      "x": 1,
+      "y": 20,
+      "z": 3,
+      "w": 1,
+      "d": 1,
+      "h": 2,
+      "color": "white"
+    },
+    {
+      "id": "brick-039",
+      "x": 14,
+      "y": 20,
+      "z": 3,
+      "w": 1,
+      "d": 1,
+      "h": 2,
+      "color": "white"
+    },
+    {
+      "id": "brick-040",
+      "x": 1,
+      "y": 21,
+      "z": 3,
+      "w": 1,
+      "d": 1,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-041",
+      "x": 14,
+      "y": 21,
+      "z": 3,
+      "w": 1,
+      "d": 1,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-042",
+      "x": 4,
+      "y": 22,
+      "z": 3,
+      "w": 8,
+      "d": 1,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-043",
       "x": 1,
       "y": 1,
       "z": 5,
@@ -386,7 +446,7 @@
       "color": "white"
     },
     {
-      "id": "brick-038",
+      "id": "brick-044",
       "x": 7,
       "y": 1,
       "z": 5,
@@ -396,7 +456,7 @@
       "color": "red"
     },
     {
-      "id": "brick-039",
+      "id": "brick-045",
       "x": 9,
       "y": 1,
       "z": 5,
@@ -406,27 +466,67 @@
       "color": "white"
     },
     {
-      "id": "brick-040",
+      "id": "brick-046",
       "x": 1,
       "y": 2,
       "z": 5,
       "w": 1,
-      "d": 20,
+      "d": 8,
       "h": 2,
       "color": "red"
     },
     {
-      "id": "brick-041",
+      "id": "brick-047",
       "x": 14,
       "y": 2,
       "z": 5,
       "w": 1,
-      "d": 20,
+      "d": 8,
       "h": 2,
       "color": "red"
     },
     {
-      "id": "brick-042",
+      "id": "brick-048",
+      "x": 1,
+      "y": 10,
+      "z": 5,
+      "w": 1,
+      "d": 8,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-049",
+      "x": 14,
+      "y": 10,
+      "z": 5,
+      "w": 1,
+      "d": 8,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-050",
+      "x": 1,
+      "y": 18,
+      "z": 5,
+      "w": 1,
+      "d": 4,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-051",
+      "x": 14,
+      "y": 18,
+      "z": 5,
+      "w": 1,
+      "d": 4,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-052",
       "x": 1,
       "y": 22,
       "z": 5,
@@ -436,17 +536,37 @@
       "color": "white"
     },
     {
-      "id": "brick-043",
+      "id": "brick-053",
       "x": 2,
       "y": 22,
       "z": 5,
-      "w": 12,
+      "w": 2,
+      "d": 1,
+      "h": 4,
+      "color": "red"
+    },
+    {
+      "id": "brick-054",
+      "x": 4,
+      "y": 22,
+      "z": 5,
+      "w": 8,
       "d": 1,
       "h": 2,
       "color": "red"
     },
     {
-      "id": "brick-044",
+      "id": "brick-055",
+      "x": 12,
+      "y": 22,
+      "z": 5,
+      "w": 2,
+      "d": 1,
+      "h": 4,
+      "color": "red"
+    },
+    {
+      "id": "brick-056",
       "x": 14,
       "y": 22,
       "z": 5,
@@ -456,7 +576,7 @@
       "color": "white"
     },
     {
-      "id": "brick-045",
+      "id": "brick-057",
       "x": 1,
       "y": 1,
       "z": 6,
@@ -466,7 +586,7 @@
       "color": "white"
     },
     {
-      "id": "brick-046",
+      "id": "brick-058",
       "x": 2,
       "y": 1,
       "z": 6,
@@ -476,7 +596,7 @@
       "color": "red"
     },
     {
-      "id": "brick-047",
+      "id": "brick-059",
       "x": 4,
       "y": 1,
       "z": 6,
@@ -486,7 +606,7 @@
       "color": "red"
     },
     {
-      "id": "brick-048",
+      "id": "brick-060",
       "x": 12,
       "y": 1,
       "z": 6,
@@ -496,7 +616,7 @@
       "color": "red"
     },
     {
-      "id": "brick-049",
+      "id": "brick-061",
       "x": 14,
       "y": 1,
       "z": 6,
@@ -506,27 +626,27 @@
       "color": "white"
     },
     {
-      "id": "brick-050",
+      "id": "brick-062",
       "x": 0,
       "y": 0,
       "z": 7,
       "w": 2,
-      "d": 24,
+      "d": 8,
       "h": 2,
       "color": "roof"
     },
     {
-      "id": "brick-051",
+      "id": "brick-063",
       "x": 14,
       "y": 0,
       "z": 7,
       "w": 2,
-      "d": 24,
+      "d": 8,
       "h": 2,
       "color": "roof"
     },
     {
-      "id": "brick-052",
+      "id": "brick-064",
       "x": 2,
       "y": 1,
       "z": 7,
@@ -536,7 +656,7 @@
       "color": "red"
     },
     {
-      "id": "brick-053",
+      "id": "brick-065",
       "x": 3,
       "y": 1,
       "z": 7,
@@ -546,7 +666,7 @@
       "color": "white"
     },
     {
-      "id": "brick-054",
+      "id": "brick-066",
       "x": 12,
       "y": 1,
       "z": 7,
@@ -556,7 +676,7 @@
       "color": "white"
     },
     {
-      "id": "brick-055",
+      "id": "brick-067",
       "x": 13,
       "y": 1,
       "z": 7,
@@ -566,17 +686,77 @@
       "color": "red"
     },
     {
-      "id": "brick-056",
-      "x": 2,
+      "id": "brick-068",
+      "x": 0,
+      "y": 8,
+      "z": 7,
+      "w": 2,
+      "d": 2,
+      "h": 2,
+      "color": "roof"
+    },
+    {
+      "id": "brick-069",
+      "x": 14,
+      "y": 8,
+      "z": 7,
+      "w": 2,
+      "d": 2,
+      "h": 2,
+      "color": "roof"
+    },
+    {
+      "id": "brick-070",
+      "x": 0,
+      "y": 10,
+      "z": 7,
+      "w": 2,
+      "d": 8,
+      "h": 2,
+      "color": "roof"
+    },
+    {
+      "id": "brick-071",
+      "x": 14,
+      "y": 10,
+      "z": 7,
+      "w": 2,
+      "d": 8,
+      "h": 2,
+      "color": "roof"
+    },
+    {
+      "id": "brick-072",
+      "x": 0,
+      "y": 18,
+      "z": 7,
+      "w": 2,
+      "d": 6,
+      "h": 2,
+      "color": "roof"
+    },
+    {
+      "id": "brick-073",
+      "x": 14,
+      "y": 18,
+      "z": 7,
+      "w": 2,
+      "d": 6,
+      "h": 2,
+      "color": "roof"
+    },
+    {
+      "id": "brick-074",
+      "x": 4,
       "y": 22,
       "z": 7,
-      "w": 12,
+      "w": 8,
       "d": 1,
       "h": 2,
       "color": "red"
     },
     {
-      "id": "brick-057",
+      "id": "brick-075",
       "x": 4,
       "y": 1,
       "z": 8,
@@ -586,7 +766,7 @@
       "color": "red"
     },
     {
-      "id": "brick-058",
+      "id": "brick-076",
       "x": 5,
       "y": 1,
       "z": 8,
@@ -596,7 +776,7 @@
       "color": "white"
     },
     {
-      "id": "brick-059",
+      "id": "brick-077",
       "x": 11,
       "y": 1,
       "z": 8,
@@ -606,27 +786,27 @@
       "color": "red"
     },
     {
-      "id": "brick-060",
+      "id": "brick-078",
       "x": 1,
       "y": 0,
       "z": 9,
       "w": 2,
-      "d": 24,
+      "d": 8,
       "h": 2,
       "color": "roof"
     },
     {
-      "id": "brick-061",
+      "id": "brick-079",
       "x": 13,
       "y": 0,
       "z": 9,
       "w": 2,
-      "d": 24,
+      "d": 8,
       "h": 2,
       "color": "roof"
     },
     {
-      "id": "brick-062",
+      "id": "brick-080",
       "x": 3,
       "y": 1,
       "z": 9,
@@ -636,7 +816,7 @@
       "color": "red"
     },
     {
-      "id": "brick-063",
+      "id": "brick-081",
       "x": 5,
       "y": 1,
       "z": 9,
@@ -646,7 +826,7 @@
       "color": "white"
     },
     {
-      "id": "brick-064",
+      "id": "brick-082",
       "x": 7,
       "y": 1,
       "z": 9,
@@ -656,7 +836,7 @@
       "color": "door"
     },
     {
-      "id": "brick-065",
+      "id": "brick-083",
       "x": 9,
       "y": 1,
       "z": 9,
@@ -666,7 +846,7 @@
       "color": "white"
     },
     {
-      "id": "brick-066",
+      "id": "brick-084",
       "x": 11,
       "y": 1,
       "z": 9,
@@ -676,27 +856,107 @@
       "color": "red"
     },
     {
-      "id": "brick-067",
+      "id": "brick-085",
+      "x": 1,
+      "y": 8,
+      "z": 9,
+      "w": 2,
+      "d": 2,
+      "h": 2,
+      "color": "roof"
+    },
+    {
+      "id": "brick-086",
+      "x": 13,
+      "y": 8,
+      "z": 9,
+      "w": 2,
+      "d": 2,
+      "h": 2,
+      "color": "roof"
+    },
+    {
+      "id": "brick-087",
+      "x": 1,
+      "y": 10,
+      "z": 9,
+      "w": 2,
+      "d": 8,
+      "h": 2,
+      "color": "roof"
+    },
+    {
+      "id": "brick-088",
+      "x": 13,
+      "y": 10,
+      "z": 9,
+      "w": 2,
+      "d": 8,
+      "h": 2,
+      "color": "roof"
+    },
+    {
+      "id": "brick-089",
+      "x": 1,
+      "y": 18,
+      "z": 9,
+      "w": 2,
+      "d": 6,
+      "h": 2,
+      "color": "roof"
+    },
+    {
+      "id": "brick-090",
+      "x": 13,
+      "y": 18,
+      "z": 9,
+      "w": 2,
+      "d": 6,
+      "h": 2,
+      "color": "roof"
+    },
+    {
+      "id": "brick-091",
       "x": 3,
       "y": 22,
       "z": 9,
-      "w": 10,
+      "w": 1,
       "d": 1,
       "h": 2,
       "color": "red"
     },
     {
-      "id": "brick-068",
+      "id": "brick-092",
+      "x": 4,
+      "y": 22,
+      "z": 9,
+      "w": 8,
+      "d": 1,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-093",
+      "x": 12,
+      "y": 22,
+      "z": 9,
+      "w": 1,
+      "d": 1,
+      "h": 2,
+      "color": "red"
+    },
+    {
+      "id": "brick-094",
       "x": 5,
       "y": 1,
       "z": 10,
       "w": 1,
       "d": 1,
-      "h": 1,
+      "h": 2,
       "color": "white"
     },
     {
-      "id": "brick-069",
+      "id": "brick-095",
       "x": 6,
       "y": 1,
       "z": 10,
@@ -706,7 +966,7 @@
       "color": "door"
     },
     {
-      "id": "brick-070",
+      "id": "brick-096",
       "x": 7,
       "y": 1,
       "z": 10,
@@ -716,7 +976,7 @@
       "color": "white"
     },
     {
-      "id": "brick-071",
+      "id": "brick-097",
       "x": 9,
       "y": 1,
       "z": 10,
@@ -726,37 +986,37 @@
       "color": "door"
     },
     {
-      "id": "brick-072",
+      "id": "brick-098",
       "x": 10,
       "y": 1,
       "z": 10,
       "w": 1,
       "d": 1,
-      "h": 1,
+      "h": 2,
       "color": "white"
     },
     {
-      "id": "brick-073",
+      "id": "brick-099",
       "x": 2,
       "y": 0,
       "z": 11,
       "w": 2,
-      "d": 24,
+      "d": 8,
       "h": 2,
       "color": "roof"
     },
     {
-      "id": "brick-074",
+      "id": "brick-100",
       "x": 12,
       "y": 0,
       "z": 11,
       "w": 2,
-      "d": 24,
+      "d": 8,
       "h": 2,
       "color": "roof"
     },
     {
-      "id": "brick-075",
+      "id": "brick-101",
       "x": 4,
       "y": 1,
       "z": 11,
@@ -766,17 +1026,17 @@
       "color": "red"
     },
     {
-      "id": "brick-076",
-      "x": 5,
+      "id": "brick-102",
+      "x": 6,
       "y": 1,
       "z": 11,
-      "w": 2,
+      "w": 1,
       "d": 1,
       "h": 1,
       "color": "white"
     },
     {
-      "id": "brick-077",
+      "id": "brick-103",
       "x": 7,
       "y": 1,
       "z": 11,
@@ -786,17 +1046,17 @@
       "color": "door"
     },
     {
-      "id": "brick-078",
+      "id": "brick-104",
       "x": 9,
       "y": 1,
       "z": 11,
-      "w": 2,
+      "w": 1,
       "d": 1,
       "h": 1,
       "color": "white"
     },
     {
-      "id": "brick-079",
+      "id": "brick-105",
       "x": 11,
       "y": 1,
       "z": 11,
@@ -806,7 +1066,67 @@
       "color": "red"
     },
     {
-      "id": "brick-080",
+      "id": "brick-106",
+      "x": 2,
+      "y": 8,
+      "z": 11,
+      "w": 2,
+      "d": 2,
+      "h": 2,
+      "color": "roof"
+    },
+    {
+      "id": "brick-107",
+      "x": 12,
+      "y": 8,
+      "z": 11,
+      "w": 2,
+      "d": 2,
+      "h": 2,
+      "color": "roof"
+    },
+    {
+      "id": "brick-108",
+      "x": 2,
+      "y": 10,
+      "z": 11,
+      "w": 2,
+      "d": 8,
+      "h": 2,
+      "color": "roof"
+    },
+    {
+      "id": "brick-109",
+      "x": 12,
+      "y": 10,
+      "z": 11,
+      "w": 2,
+      "d": 8,
+      "h": 2,
+      "color": "roof"
+    },
+    {
+      "id": "brick-110",
+      "x": 2,
+      "y": 18,
+      "z": 11,
+      "w": 2,
+      "d": 6,
+      "h": 2,
+      "color": "roof"
+    },
+    {
+      "id": "brick-111",
+      "x": 12,
+      "y": 18,
+      "z": 11,
+      "w": 2,
+      "d": 6,
+      "h": 2,
+      "color": "roof"
+    },
+    {
+      "id": "brick-112",
       "x": 4,
       "y": 22,
       "z": 11,
@@ -816,7 +1136,7 @@
       "color": "red"
     },
     {
-      "id": "brick-081",
+      "id": "brick-113",
       "x": 5,
       "y": 1,
       "z": 12,
@@ -826,27 +1146,27 @@
       "color": "white"
     },
     {
-      "id": "brick-082",
+      "id": "brick-114",
       "x": 3,
       "y": 0,
       "z": 13,
       "w": 3,
-      "d": 24,
+      "d": 5,
       "h": 1,
       "color": "roof"
     },
     {
-      "id": "brick-083",
+      "id": "brick-115",
       "x": 10,
       "y": 0,
       "z": 13,
       "w": 3,
-      "d": 24,
+      "d": 5,
       "h": 1,
       "color": "roof"
     },
     {
-      "id": "brick-084",
+      "id": "brick-116",
       "x": 6,
       "y": 1,
       "z": 13,
@@ -856,7 +1176,87 @@
       "color": "red"
     },
     {
-      "id": "brick-085",
+      "id": "brick-117",
+      "x": 3,
+      "y": 5,
+      "z": 13,
+      "w": 3,
+      "d": 5,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-118",
+      "x": 10,
+      "y": 5,
+      "z": 13,
+      "w": 3,
+      "d": 5,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-119",
+      "x": 3,
+      "y": 10,
+      "z": 13,
+      "w": 3,
+      "d": 5,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-120",
+      "x": 10,
+      "y": 10,
+      "z": 13,
+      "w": 3,
+      "d": 5,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-121",
+      "x": 3,
+      "y": 15,
+      "z": 13,
+      "w": 3,
+      "d": 5,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-122",
+      "x": 10,
+      "y": 15,
+      "z": 13,
+      "w": 3,
+      "d": 5,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-123",
+      "x": 3,
+      "y": 20,
+      "z": 13,
+      "w": 3,
+      "d": 4,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-124",
+      "x": 10,
+      "y": 20,
+      "z": 13,
+      "w": 3,
+      "d": 4,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-125",
       "x": 6,
       "y": 22,
       "z": 13,
@@ -866,22 +1266,142 @@
       "color": "red"
     },
     {
-      "id": "brick-086",
+      "id": "brick-126",
       "x": 5,
       "y": 0,
       "z": 14,
-      "w": 6,
-      "d": 24,
+      "w": 2,
+      "d": 8,
       "h": 1,
       "color": "roof"
     },
     {
-      "id": "brick-087",
+      "id": "brick-127",
+      "x": 7,
+      "y": 0,
+      "z": 14,
+      "w": 2,
+      "d": 8,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-128",
+      "x": 9,
+      "y": 0,
+      "z": 14,
+      "w": 2,
+      "d": 8,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-129",
+      "x": 5,
+      "y": 8,
+      "z": 14,
+      "w": 3,
+      "d": 3,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-130",
+      "x": 8,
+      "y": 8,
+      "z": 14,
+      "w": 3,
+      "d": 3,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-131",
+      "x": 5,
+      "y": 11,
+      "z": 14,
+      "w": 3,
+      "d": 5,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-132",
+      "x": 8,
+      "y": 11,
+      "z": 14,
+      "w": 3,
+      "d": 5,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-133",
+      "x": 5,
+      "y": 16,
+      "z": 14,
+      "w": 2,
+      "d": 8,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-134",
+      "x": 7,
+      "y": 16,
+      "z": 14,
+      "w": 2,
+      "d": 8,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-135",
+      "x": 9,
+      "y": 16,
+      "z": 14,
+      "w": 2,
+      "d": 8,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-136",
       "x": 7,
       "y": 0,
       "z": 15,
       "w": 2,
-      "d": 24,
+      "d": 8,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-137",
+      "x": 7,
+      "y": 8,
+      "z": 15,
+      "w": 2,
+      "d": 2,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-138",
+      "x": 7,
+      "y": 10,
+      "z": 15,
+      "w": 2,
+      "d": 8,
+      "h": 1,
+      "color": "roof"
+    },
+    {
+      "id": "brick-139",
+      "x": 7,
+      "y": 18,
+      "z": 15,
+      "w": 2,
+      "d": 6,
       "h": 1,
       "color": "roof"
     }
@@ -890,89 +1410,141 @@
     "brick-001",
     "brick-007",
     "brick-008",
+    "brick-009",
     "brick-010",
+    "brick-015",
     "brick-003",
     "brick-005",
+    "brick-011",
+    "brick-012",
     "brick-004",
+    "brick-014",
+    "brick-016",
     "brick-002",
     "brick-006",
-    "brick-009",
-    "brick-011",
-    "brick-036",
-    "brick-012",
     "brick-013",
+    "brick-017",
+    "brick-042",
     "brick-018",
     "brick-019",
-    "brick-022",
-    "brick-023",
-    "brick-026",
-    "brick-027",
-    "brick-030",
-    "brick-031",
-    "brick-014",
-    "brick-015",
-    "brick-016",
-    "brick-017",
-    "brick-020",
-    "brick-021",
     "brick-024",
     "brick-025",
     "brick-028",
     "brick-029",
     "brick-032",
     "brick-033",
+    "brick-036",
+    "brick-037",
+    "brick-020",
+    "brick-021",
+    "brick-022",
+    "brick-023",
+    "brick-026",
+    "brick-027",
+    "brick-030",
+    "brick-031",
     "brick-034",
     "brick-035",
+    "brick-038",
+    "brick-039",
     "brick-040",
     "brick-041",
-    "brick-043",
-    "brick-037",
-    "brick-039",
-    "brick-038",
-    "brick-042",
-    "brick-044",
-    "brick-047",
     "brick-046",
+    "brick-047",
     "brick-048",
-    "brick-045",
     "brick-049",
+    "brick-054",
+    "brick-043",
+    "brick-045",
     "brick-050",
     "brick-051",
-    "brick-056",
-    "brick-052",
+    "brick-044",
     "brick-053",
-    "brick-054",
     "brick-055",
-    "brick-058",
-    "brick-057",
+    "brick-052",
+    "brick-056",
     "brick-059",
+    "brick-058",
     "brick-060",
+    "brick-057",
     "brick-061",
-    "brick-067",
     "brick-062",
     "brick-063",
-    "brick-064",
-    "brick-065",
-    "brick-066",
     "brick-070",
-    "brick-068",
-    "brick-069",
     "brick-071",
     "brick-072",
     "brick-073",
     "brick-074",
-    "brick-080",
+    "brick-068",
+    "brick-069",
+    "brick-064",
+    "brick-065",
+    "brick-066",
+    "brick-067",
     "brick-076",
+    "brick-075",
     "brick-077",
     "brick-078",
-    "brick-075",
     "brick-079",
+    "brick-087",
+    "brick-088",
+    "brick-089",
+    "brick-090",
+    "brick-092",
+    "brick-085",
+    "brick-086",
+    "brick-080",
     "brick-081",
     "brick-082",
     "brick-083",
     "brick-084",
-    "brick-085",
-    "brick-086",
-    "brick-087"
+    "brick-091",
+    "brick-093",
+    "brick-096",
+    "brick-094",
+    "brick-095",
+    "brick-097",
+    "brick-098",
+    "brick-099",
+    "brick-100",
+    "brick-108",
+    "brick-109",
+    "brick-110",
+    "brick-111",
+    "brick-112",
+    "brick-106",
+    "brick-107",
+    "brick-103",
+    "brick-101",
+    "brick-102",
+    "brick-104",
+    "brick-105",
+    "brick-113",
+    "brick-114",
+    "brick-115",
+    "brick-117",
+    "brick-118",
+    "brick-119",
+    "brick-120",
+    "brick-121",
+    "brick-122",
+    "brick-123",
+    "brick-124",
+    "brick-116",
+    "brick-125",
+    "brick-126",
+    "brick-127",
+    "brick-128",
+    "brick-133",
+    "brick-134",
+    "brick-135",
+    "brick-131",
+    "brick-132",
+    "brick-129",
+    "brick-130",
+    "brick-136",
+    "brick-138",
+    "brick-139",
+    "brick-137"
   ]
 }

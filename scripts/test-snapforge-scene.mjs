@@ -315,7 +315,7 @@ test('shrinking trays preserves inventory, clamps loose bricks and flight landin
         assert.equal(scene.loose.get(brick.id).body, body);
         assert.deepEqual(scene.reserve, ['reserved']);
         assert.deepEqual(scene.placedIds, ['placed']);
-        const bounded = trayPoint(scene.tray, brick, 70, 70);
+        const bounded = trayPoint(scene.tray, brick, 70 * scene.tray.width / 160, 70 * scene.tray.depth / 160);
         assert.ok(Math.abs(body.translation().x - bounded.x) < 1e-5);
         assert.ok(Math.abs(body.translation().z - bounded.z) < 1e-5);
         assert.equal(landing.x, bounded.x);

@@ -24,7 +24,8 @@
       "w": 22,
       "d": 18,
       "h": 1,
-      "color": "arena"
+      "color": "arena",
+      "oversize": "one-piece ground plate"
     },
     {
       "name": "tier-1-pillar-0",

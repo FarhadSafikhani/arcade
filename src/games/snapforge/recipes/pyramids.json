@@ -24,7 +24,8 @@
       "w": 14,
       "d": 14,
       "h": 1,
-      "color": "sand"
+      "color": "sand",
+      "oversize": "one-piece ground plate"
     },
     {
       "name": "stone-0-0-0",

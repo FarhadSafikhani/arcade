@@ -23,7 +23,8 @@
       "w": 18,
       "d": 17,
       "h": 1,
-      "color": "grass"
+      "color": "grass",
+      "oversize": "one-piece ground plate"
     },
     {
       "name": "outer-3-2",

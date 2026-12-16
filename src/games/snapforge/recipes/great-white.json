@@ -4,8 +4,8 @@
   "description": "A sculpted great white with a tapered snout, swept pectoral fins, five gill slits, a tooth-lined mouth, and a forked upright tail.",
   "collection": "ocean",
   "order": 6,
-  "version": 2,
-  "targetParts": 100,
+  "version": 3,
+  "targetParts": 173,
   "palette": {
     "body": "#869AA6",
     "belly": "#F4F0E6",

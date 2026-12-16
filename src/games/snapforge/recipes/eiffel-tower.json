@@ -24,7 +24,8 @@
       "w": 18,
       "d": 18,
       "h": 1,
-      "color": "stone"
+      "color": "stone",
+      "oversize": "one-piece ground plate"
     },
     {
       "name": "lower-leg-0-1-1",

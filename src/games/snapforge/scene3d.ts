@@ -201,23 +201,28 @@ export class SnapScene3D {
 
     private resizeTray(): void {
         if (this.drag || this.pileElement.clientWidth < 1 || this.pileElement.clientHeight < 1) return;
-        const minimumSpan = Math.max(8, ...this.order.map(brick => Math.hypot(brick.w, brick.d) + 1));
+        // Size for the pieces still to come, so a large ground plate stops shrinking the rest once it is placed.
+        const minimumSpan = Math.max(8, ...this.order.slice(this.placedIds.length).map(brick => Math.hypot(brick.w, brick.d) + 1));
         const next = trayLayout(this.pileElement.clientWidth, this.pileElement.clientHeight, minimumSpan);
         if (Math.abs(next.width - this.tray.width) < .01 && Math.abs(next.depth - this.tray.depth) < .01) return;
+        // Keep the pile's arrangement when the tray tightens instead of heaping it against the new walls.
+        const scaleX = Math.min(1, next.width / this.tray.width), scaleZ = Math.min(1, next.depth / this.tray.depth);
         this.tray = next;
         this.makeTable();
+        let moved = 0;
         for (const item of this.loose.values()) {
             const old = item.body.translation();
-            const point = trayPoint(next, item.brick, old.x, old.z);
+            const point = trayPoint(next, item.brick, old.x * scaleX, old.z * scaleZ);
             if (point.x !== old.x || point.z !== old.z) {
-                item.body.setTranslation({ ...point, y: Math.max(old.y, 1) }, true);
+                // Staggered heights let pieces that now overlap settle one at a time.
+                item.body.setTranslation({ ...point, y: Math.max(old.y, 1) + moved++ * .15 }, true);
                 item.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
                 item.mesh.position.copy(item.body.translation());
             }
         }
         for (const flight of this.flights) {
             if (flight.landingPosition) {
-                const point = trayPoint(next, flight.brick, flight.landingPosition.x, flight.landingPosition.z);
+                const point = trayPoint(next, flight.brick, flight.landingPosition.x * scaleX, flight.landingPosition.z * scaleZ);
                 flight.landingPosition.x = point.x;
                 flight.landingPosition.z = point.z;
             }
@@ -227,10 +232,26 @@ export class SnapScene3D {
     private landingPoint(brick: SnapBrick, y: number): THREE.Vector3 {
         const tray = this.tray ?? { width: 18, depth: 13 };
         const margin = Math.hypot(brick.w, brick.d) / 2 + .25;
-        const point = trayPoint(tray, brick,
-            (Math.random() - .5) * Math.max(0, tray.width - margin * 2),
-            (Math.random() - .5) * Math.max(0, tray.depth - margin * 2));
-        return new THREE.Vector3(point.x, y, point.z);
+        const occupied = [...this.loose.values()].map(item => ({ brick: item.brick, at: item.body.translation() }));
+        for (const flight of this.flights)
+            if (flight.landingPosition && !this.reserve.includes(flight.brick)) occupied.push({ brick: flight.brick, at: flight.landingPosition });
+        let best = new THREE.Vector3(0, y, 0), bestGap = -Infinity;
+        // Of a few random spots, take the one with the most open space around it.
+        for (let attempt = 0; attempt < 12; attempt++) {
+            const point = trayPoint(tray, brick,
+                (Math.random() - .5) * Math.max(0, tray.width - margin * 2),
+                (Math.random() - .5) * Math.max(0, tray.depth - margin * 2));
+            const gap = Math.min(Infinity, ...occupied.map(other => Math.hypot(other.at.x - point.x, other.at.z - point.z) -
+                Math.hypot(other.brick.w, other.brick.d) / 2));
+            if (gap > bestGap) { best = new THREE.Vector3(point.x, y, point.z); bestGap = gap; }
+        }
+        return best;
+    }
+
+    /** Studs of tray the loose pieces may cover before they start burying each other. */
+    private pileRoom(): number {
+        const tray = this.tray ?? { width: 18, depth: 13 };
+        return tray.width * tray.depth * .6;
     }
 
     setCallbacks(onPlaced: (id: string) => void, onWrong: () => void, onAction: () => void): void {
@@ -311,7 +332,7 @@ export class SnapScene3D {
         this.restingYaw = restingYaw(level, this.order, placedIds.length, REST_YAWS[0]);
         const placed = new Set(placedIds);
         const remaining = this.order.filter(brick => !placed.has(brick.id));
-        const initialPile = pileAdditions([], remaining, this.order.slice(placedIds.length));
+        const initialPile = pileAdditions([], remaining, this.order.slice(placedIds.length), this.pileRoom());
         const initialIds = new Set(initialPile.map(brick => brick.id));
         this.reserve = remaining.filter(brick => !initialIds.has(brick.id));
         // Saved IDs identify consumed pieces; built positions follow the build order.
@@ -437,7 +458,7 @@ export class SnapScene3D {
         const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic()
             .setTranslation(x, y, z).setRotation({ x: 0, y: Math.sin(index * 0.47), z: 0,
                 w: Math.cos(index * 0.47) })
-            .setLinearDamping(0.24).setAngularDamping(0.45).setCcdEnabled(true));
+            .setLinearDamping(0.24).setAngularDamping(3).setCcdEnabled(true));
         if (brick.kind === 'wheel') {
             const rotation = new THREE.Quaternion().setFromAxisAngle(
                 new THREE.Vector3(brick.w > brick.d ? 1 : 0, 0, brick.w > brick.d ? 0 : 1), Math.PI / 2);
@@ -445,7 +466,7 @@ export class SnapScene3D {
                 .setRotation(rotation).setTranslation(0, WHEEL_CENTER_Y, 0).setFriction(0.69).setRestitution(0.25), body);
         } else {
             this.world.createCollider(RAPIER.ColliderDesc.cuboid(brick.w / 2 - 0.03,
-                BRICK_HEIGHT * (brick.h ?? 1) / 2, brick.d / 2 - 0.03).setFriction(0.69).setRestitution(0.25), body);
+                BRICK_HEIGHT * (brick.h ?? 1) / 2, brick.d / 2 - 0.03).setFriction(0.69).setRestitution(0.08), body);
         }
         const mesh = brickMesh(brick, this.level.palette[brick.color]);
         mesh.userData.brickId = brick.id;
@@ -492,6 +513,7 @@ export class SnapScene3D {
         this.staticMeshes.set(target.id, mesh);
         this.placedIds.push(placedId);
         this.updateTarget();
+        this.resizeTray();
         this.onPlaced(placedId);
         return true;
     }
@@ -886,7 +908,7 @@ export class SnapScene3D {
     private refillPile(now: number): void {
         if (!this.interactive || this.drag || this.placementPending || now < this.nextRefill) return;
         const active = [...this.loose.values()].map(item => item.brick);
-        const brick = pileAdditions(active, this.reserve, this.order.slice(this.placedIds.length))[0];
+        const brick = pileAdditions(active, this.reserve, this.order.slice(this.placedIds.length), this.pileRoom())[0];
         if (!brick) return;
         this.reserve.splice(this.reserve.indexOf(brick), 1);
         const height = Math.max(6, ...[...this.loose.values()].map(item => item.body.translation().y + 2));
@@ -986,6 +1008,7 @@ export class SnapScene3D {
                     this.placedIds.push(flight.brick.id);
                     this.placementPending = false;
                     this.updateTarget();
+                    this.resizeTray();
                     this.onPlaced(flight.brick.id);
                 }
             } else if (flight.kind === 'return') {

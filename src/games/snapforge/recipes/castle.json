@@ -4,8 +4,8 @@
   "description": "A classic four-towered stone castle with an open gate, crenellated walls, and a raised central keep.",
   "collection": "landmarks",
   "order": 4,
-  "version": 4,
-  "targetParts": 79,
+  "version": 5,
+  "targetParts": 90,
   "palette": {
     "stone": "#A6AAB0",
     "roof": "#646E7B",
@@ -25,7 +25,8 @@
       "w": 18,
       "d": 16,
       "h": 1,
-      "color": "grass"
+      "color": "grass",
+      "oversize": "one-piece ground plate"
     },
     {
       "name": "tower-1-1-shaft",

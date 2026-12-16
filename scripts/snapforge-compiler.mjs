@@ -11,6 +11,17 @@ const shapeKey = b => [b.x, b.y, b.z, b.w, b.d, b.h ?? 1, b.color, b.kind ?? 'br
 const size = b => b.w * b.d * (b.h ?? 1);
 const common = new Set(['1:1', '1:2', '1:3', '1:4', '1:6', '1:8', '2:2', '2:3', '2:4', '2:6', '2:8', '3:3', '4:4', '4:6', '4:8']);
 export const standardSize = b => common.has(`${Math.min(b.w, b.d)}:${Math.max(b.w, b.d)}`);
+/** The largest piece a player should handle, in studs: classic 4x4 and 2x8 bricks. */
+export const pieceLimit = { side: 8, area: 16 };
+// Models published before the small-brick style, which keep their larger pieces. Never add a new model here.
+// To convert one, remove its ID; delete the list once it is empty.
+const originalStyle = new Set([
+    'apple', 'azadi-tower', 'big-ben', 'blue-tang', 'chicken', 'clownfish', 'cn-tower',
+    'colosseum', 'compsognathus', 'cow', 'duck', 'eagle', 'eiffel-tower', 'elephant', 'flamingo',
+    'giraffe', 'hippo', 'horse', 'house', 'lion', 'mallard', 'manta-ray', 'orange', 'ostrich',
+    'pear', 'penguin', 'pickup-truck', 'pineapple', 'police-car', 'red-crab', 'rhino', 'scarlet-macaw',
+    'sheep', 'sports-car', 'stonehenge', 'strawberry', 'super-car', 'turtle', 'zebra'
+]);
 export function brickCells(b) {
     const result = [];
     for (let z = b.z; z < b.z + (b.h ?? 1); z++)
@@ -52,12 +63,18 @@ export function expandRecipe(recipe) {
             !((Math.min(volume.w, volume.d) === 1 && Math.max(volume.w, volume.d) === 2) ||
                 (volume.w === 3 && volume.d === 3))))
             throw new Error(`${volume.name}: pillar must be 1×2 h3 (or rotated) or 3×3 h3`);
+        if (volume.oversize !== undefined) {
+            if (typeof volume.oversize !== 'string' || !volume.oversize.trim()) throw new Error(`${volume.name}: oversize needs a reason`);
+            if (volume.z !== 0 || volume.h !== 1 || volume.kind === 'wheel' || volume.attachment)
+                throw new Error(`${volume.name}: oversize is only for a one-layer ground plate`);
+        }
         for (const cell of brickCells(volume)) {
             if (cells.get(cell)?.part || ((volume.kind === 'wheel' || volume.pillar) && cells.has(cell)))
                 throw new Error(`${volume.name}: atomic parts cannot overlap or be overlaid`);
             if (cells.has(cell) && volume.overlay !== true) throw new Error(`${volume.name}: overlap requires overlay: true`);
             cells.set(cell, { color: volume.color, region: volume.protected ? volume.name : '', exception: exceptions.has(volume.name),
                 ...(volume.attachment ? { attachment: volume.attachment } : {}),
+                ...(volume.oversize ? { plate: volume.name } : {}),
                 ...(volume.kind === 'wheel' || volume.pillar ? { part: volume } : {}) });
         }
     }
@@ -73,7 +90,14 @@ export function expandRecipe(recipe) {
     return cells;
 }
 
-function candidatesFor(cells, symmetry) {
+/** A piece may exceed the limit only when one declared ground plate contains all of it. */
+function oversized(brick, cells) {
+    if (Math.max(brick.w, brick.d) <= pieceLimit.side && brick.w * brick.d <= pieceLimit.area) return false;
+    const plate = cells.get(key(brick.x, brick.y, brick.z)).plate;
+    return !plate || brickCells(brick).some(k => cells.get(k).plate !== plate);
+}
+
+function candidatesFor(cells, symmetry, limited) {
     const points = [...cells.keys()].map(cell => cell.split(',').map(Number));
     const xmax = Math.max(...points.map(p => p[0])) + 1, ymax = Math.max(...points.map(p => p[1])) + 1;
     const singles = new Map();
@@ -97,6 +121,7 @@ function candidatesFor(cells, symmetry) {
                 const brick = { x, y, z, w, d, h, color: origin.color, ...(origin.attachment ? { attachment: origin.attachment } : {}) };
                 const keys = brickCells(brick);
                 if (!fits(keys)) break;
+                if (limited && oversized(brick, cells)) continue;
                 if ((z || origin.attachment) && !keys.some(k => {
                     const [xx, yy, zz] = k.split(',').map(Number);
                     return zz === z && cells.has(key(xx, yy, origin.attachment === 'underside' ? z + h : z - 1));
@@ -146,13 +171,99 @@ function pack(candidates, cells) {
     }
     return remaining.size ? null : result;
 }
-function cost(bricks) {
-    return [bricks.length, bricks.reduce((n, b) => n + 2 * (b.w * b.d + b.w * b.h + b.d * b.h), 0),
+const thin = b => b.kind !== 'wheel' && Math.min(b.w, b.d) === 1;
+/**
+ * Pack from the ground up for models the size limit splits. Largest-first packing strands overhanging cells
+ * once wide pieces are unavailable, so this refuses any piece that would leave a cell uncoverable. It favors
+ * pieces that span seams (`bridge`) or join parts that are still separate, and avoids pieces that leave
+ * cells only a one-stud-wide strip could fill (`neat`).
+ */
+function packUpward(candidates, cells, { bridge, tall, neat }) {
+    const covering = new Map([...cells.keys()].map(k => [k, []]));
+    candidates.forEach((c, i) => c.keys.forEach(k => covering.get(k).push(i)));
+    const options = new Map([...covering].map(([k, list]) => [k, list.length]));
+    if ([...options.values()].includes(0)) return null;
+    const isThin = candidates.map(c => thin(c.bricks[0]));
+    const wideOptions = new Map([...covering].map(([k, list]) => [k, list.filter(i => !isThin[i]).length]));
+    const alive = candidates.map(() => true);
+    // Penalties only grow as options disappear, so a recorded one stays a safe lower bound.
+    const penalty = candidates.map((_, i) => isThin[i] ? neat : 0);
+    const discard = i => {
+        alive[i] = false;
+        for (const k of candidates[i].keys) {
+            options.set(k, options.get(k) - 1);
+            if (!isThin[i]) wideOptions.set(k, wideOptions.get(k) - 1);
+        }
+    };
+    const owner = new Map(), parent = [], result = [];
+    const root = i => parent[i] === i ? i : (parent[i] = root(parent[i]));
+    const beneath = b => {
+        const ids = new Set();
+        if (b.kind !== 'wheel' && b.attachment !== 'underside')
+            for (let x = b.x; x < b.x + b.w; x++) for (let y = b.y; y < b.y + b.d; y++) {
+                const id = owner.get(key(x, y, b.z - 1));
+                if (id !== undefined) ids.add(id);
+            }
+        return ids;
+    };
+    const joinBonus = 40, commonBonus = 2;
+    const layers = new Map();
+    candidates.forEach((c, i) => {
+        const z = c.bricks[0].z;
+        if (!layers.has(z)) layers.set(z, []);
+        layers.get(z).push(i);
+    });
+    for (const z of [...layers.keys()].sort((a, b) => a - b)) for (;;) {
+        let best = -1, bestScore = -Infinity;
+        for (const i of layers.get(z)) {
+            if (!alive[i]) continue;
+            const b = candidates[i].bricks[0], area = b.w * b.d * (tall && b.h > 1 ? 1.5 : 1);
+            // Skip the support lookup when even the largest bonuses could not win.
+            if (area + 2 * joinBonus + 6 * bridge + commonBonus - penalty[i] <= bestScore) continue;
+            const ids = beneath(b), parts = new Set([...ids].map(root)).size;
+            const score = area + bridge * Math.min(6, Math.max(0, ids.size - 1)) +
+                joinBonus * Math.min(2, Math.max(0, parts - 1)) + (standardSize(b) ? commonBonus : 0) - penalty[i];
+            if (score > bestScore) { best = i; bestScore = score; }
+        }
+        if (best < 0) break;
+        const chosen = candidates[best], own = new Set(chosen.keys);
+        const conflicts = new Set(chosen.keys.flatMap(k => covering.get(k).filter(i => alive[i])));
+        const lost = new Map(), lostWide = new Map();
+        for (const i of conflicts) for (const k of candidates[i].keys) if (!own.has(k)) {
+            lost.set(k, (lost.get(k) ?? 0) + 1);
+            if (!isThin[i]) lostWide.set(k, (lostWide.get(k) ?? 0) + 1);
+        }
+        if ([...lost].some(([k, n]) => options.get(k) === n)) {
+            discard(best);
+            if (chosen.keys.some(k => options.get(k) === 0)) return null;
+            continue;
+        }
+        if (neat) {
+            const strips = [...lostWide].filter(([k, n]) => wideOptions.get(k) === n).length;
+            const updated = neat * (strips + (isThin[best] ? 1 : 0));
+            // Put it back with its true penalty; it wins next time if it is still the best choice.
+            if (updated > penalty[best]) { penalty[best] = updated; continue; }
+        }
+        conflicts.forEach(discard);
+        for (const b of chosen.bricks) {
+            const id = parent.length;
+            parent.push(id);
+            for (const other of beneath(b)) parent[root(other)] = root(id);
+            // Wheels carry nothing, so they never count as a piece beneath.
+            if (b.kind !== 'wheel') for (const k of brickCells(b)) owner.set(k, id);
+        }
+        result.push(chosen);
+    }
+    return result.reduce((n, group) => n + group.keys.length, 0) === cells.size ? result : null;
+}
+function cost(bricks, neat) {
+    // Split models count a one-stud-wide strip twice, so tidy bricks beat a slightly lower total.
+    return [bricks.length + (neat ? bricks.filter(thin).length : 0), bricks.reduce((n, b) => n + 2 * (b.w * b.d + b.w * b.h + b.d * b.h), 0),
         bricks.filter(b => !standardSize(b)).length];
 }
-function better(a, b) {
+function better(a, b, neat) {
     if (!b) return true;
-    const ca = cost(a), cb = cost(b);
+    const ca = cost(a, neat), cb = cost(b, neat);
     for (let i = 0; i < ca.length; i++) if (ca[i] !== cb[i]) return ca[i] < cb[i];
     return false;
 }
@@ -214,29 +325,40 @@ function assembly(bricks) {
     return sequence;
 }
 
-export function compileRecipe(recipe, previous) {
-    const cells = expandRecipe(recipe);
-    const candidates = candidatesFor(cells, recipe.symmetry);
+function packRecipe(recipe, cells, limited) {
+    const candidates = candidatesFor(cells, recipe.symmetry, limited);
     const alternatives = [0, 1, 2, 3].map(mode => sortedCandidates(candidates, mode));
     const context = searchContext(alternatives);
     let best, bestSequence, failure = 'Support failure: no complete supported, symmetric packing';
-    for (const ordered of alternatives) {
-        const packed = pack(ordered, cells.keys());
+    const packings = alternatives.map(ordered => () => pack(ordered, cells.keys()));
+    if (limited) for (const bridge of [0, 4]) for (const tall of [false, true]) for (const neat of [0, 1, 2])
+        packings.push(() => packUpward(alternatives[0], cells, { bridge, tall, neat }));
+    for (const attempt of packings) {
+        const packed = attempt();
         if (!packed) continue;
         const optimized = repack(packed, alternatives, context);
         for (const option of [optimized, packed]) {
             const bricks = mergeHeightFourStacks(numbered(option), cells, recipe.symmetry);
             try {
                 const sequence = assembly(bricks);
-                if (better(bricks, best)) { best = bricks; bestSequence = sequence; }
+                if (better(bricks, best, limited)) { best = bricks; bestSequence = sequence; }
             } catch (error) { failure = error.message; }
         }
     }
-    if (!best) throw new Error(failure);
-    const bricks = best;
+    return best ? { bricks: best, buildSequence: bestSequence } : { failure };
+}
+
+export function compileRecipe(recipe, previous) {
+    const cells = expandRecipe(recipe);
+    // Repack only when the ordinary packing fails or breaks the limit, so models already within it never shift.
+    let packed = packRecipe(recipe, cells, false);
+    if (!originalStyle.has(recipe.id) && (packed.failure || packed.bricks.some(b => oversized(b, cells))))
+        packed = packRecipe(recipe, cells, true);
+    if (packed.failure) throw new Error(packed.failure);
+    const { bricks, buildSequence } = packed;
     const level = { id: recipe.id, title: recipe.title, description: recipe.description,
         collection: recipe.collection, order: recipe.order, version: recipe.version,
-        targetParts: recipe.targetParts, vetted: 0, palette: recipe.palette, bricks, buildSequence: bestSequence };
+        targetParts: recipe.targetParts, vetted: 0, palette: recipe.palette, bricks, buildSequence };
     // Only preserve a manually set vetting status for an unchanged artifact. Never trust recipe.vetted.
     if (previous?.vetted === 1 && isDeepStrictEqual({ ...previous, vetted: 0 }, level)) level.vetted = 1;
     validateLevel(level);
@@ -246,10 +368,11 @@ export function compileRecipe(recipe, previous) {
         !isDeepStrictEqual(previous.buildSequence, level.buildSequence)) && level.version <= previous.version)
         throw new Error('Increment recipe version before changing an existing model geometry or build sequence');
     if (previous && level.version < previous.version) throw new Error('Recipe version cannot decrease');
-    const merges = mergeOpportunities(bricks);
+    const merges = mergeOpportunities(bricks, cells);
     return { level, report: { targetParts: level.targetParts, actualParts: bricks.length,
         withinBudget: Math.abs(bricks.length - level.targetParts) <= 2,
         customSizes: [...new Set(bricks.filter(b => !standardSize(b)).map(b => `${Math.min(b.w, b.d)}×${Math.max(b.w, b.d)} h${b.h}`))],
+        oversizedParts: bricks.filter(b => oversized(b, cells)).map(b => `${b.w}×${b.d} h${b.h}`),
         supportFailures: [], symmetryFailures: [], mergeOpportunities: merges } };
 }
 function numbered(groups) {
@@ -302,15 +425,16 @@ export function mergeHeightFourStacks(bricks, cells, symmetry) {
     return result.sort((a, b) => a.z - b.z || a.y - b.y || a.x - b.x)
         .map((b, index) => ({ ...b, id: `brick-${String(index + 1).padStart(3, '0')}` }));
 }
-function mergeOpportunities(bricks) {
+function mergeOpportunities(bricks, cells) {
     const result = [];
     for (let i = 0; i < bricks.length; i++) for (let j = i + 1; j < bricks.length; j++) {
         const a = bricks[i], b = bricks[j];
         if (a.kind === 'wheel' || b.kind === 'wheel' || a.color !== b.color || a.attachment !== b.attachment) continue;
-        const w = Math.max(a.x + a.w, b.x + b.w) - Math.min(a.x, b.x);
-        const d = Math.max(a.y + a.d, b.y + b.d) - Math.min(a.y, b.y);
-        const h = Math.max(a.z + a.h, b.z + b.h) - Math.min(a.z, b.z);
-        if (h <= 2 && w * d * h === size(a) + size(b)) result.push([a.id, b.id]);
+        const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y), z = Math.min(a.z, b.z);
+        const w = Math.max(a.x + a.w, b.x + b.w) - x;
+        const d = Math.max(a.y + a.d, b.y + b.d) - y;
+        const h = Math.max(a.z + a.h, b.z + b.h) - z;
+        if (h <= 2 && w * d * h === size(a) + size(b) && !oversized({ x, y, z, w, d, h }, cells)) result.push([a.id, b.id]);
     }
     return result;
 }

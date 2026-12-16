@@ -26,7 +26,8 @@
       "w": 11,
       "d": 11,
       "h": 1,
-      "color": "plaza"
+      "color": "plaza",
+      "oversize": "one-piece ground plate"
     },
     {
       "name": "concrete-core-0",

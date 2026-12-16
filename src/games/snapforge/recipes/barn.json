@@ -4,8 +4,8 @@
   "description": "A long red gambrel-roof barn with white cross-braced hayloft doors.",
   "collection": "farm",
   "order": 5,
-  "version": 4,
-  "targetParts": 87,
+  "version": 5,
+  "targetParts": 139,
   "palette": {
     "red": "#B93934",
     "door": "#852E2A",
@@ -26,7 +26,8 @@
       "w": 14,
       "d": 22,
       "h": 1,
-      "color": "stone"
+      "color": "stone",
+      "oversize": "one-piece ground plate"
     },
     {
       "name": "front-wall",

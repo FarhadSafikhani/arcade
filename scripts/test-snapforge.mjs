@@ -219,6 +219,15 @@ test('starting pile stocks repeated upcoming parts and limits oversized future c
     assert.equal(pileAdditions([], [...small, ...roof], [...small, ...roof]).length, 26);
 });
 
+test('a crowded tray holds back later pieces but always stocks the next 12 steps', () => {
+    const slabs = parts(40, 'blue', 4, 4);
+    assert.equal(pileAdditions([], slabs, slabs, 20 * 16).length, 20);
+    const tight = pileAdditions([], slabs, slabs, 50);
+    assert.equal(tight.length, 12);
+    // Building one piece makes room for the next step only.
+    assert.equal(pileAdditions(tight.slice(1), slabs.slice(12), slabs.slice(1), 50).length, 1);
+});
+
 test('small piles fill to 30 regardless of duplicate count, and exhaust the reserve', () => {
     const reserve = parts(100);
     const active = pileAdditions([], reserve, reserve);

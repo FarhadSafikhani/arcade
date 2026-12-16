@@ -44,7 +44,8 @@
       "w": 10,
       "d": 10,
       "h": 1,
-      "color": "stone"
+      "color": "stone",
+      "oversize": "one-piece ground plate"
     },
     {
       "name": "plinth-step",
