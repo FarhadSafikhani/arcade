@@ -3,6 +3,7 @@ import { PreviewGallery } from './preview-gallery';
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { mysteryModel, disposeMystery } from './mystery3d';
+import { cardBackdrop, MODEL_BACKDROP, PILE_BACKDROP, TABLE_COLOR } from './backdrop';
 import { brickMesh, brickPosition, BRICK_HEIGHT, WHEEL_RADIUS, WHEEL_CENTER_Y, disposeBrick } from './brick3d';
 import { buildOrder, pieceMatches, pileAdditions, SnapBrick, SnapLevel } from './level';
 import { configureOverlayCamera, fitOverlayDepth, overlayRotation, overlayToScreen, screenToOverlay } from './overlay3d';
@@ -56,8 +57,8 @@ export class SnapScene3D {
     private root: HTMLElement;
     private modelElement: HTMLElement;
     private pileElement: HTMLElement;
-    private modelScene = litScene(0xfff9e9);
-    private pileScene = litScene(0xf3ead5);
+    private modelScene = litScene(MODEL_BACKDROP);
+    private pileScene = litScene(PILE_BACKDROP);
     private overlayScene = new THREE.Scene();
     private modelCamera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
     private pileCamera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
@@ -180,7 +181,7 @@ export class SnapScene3D {
         for (const collider of this.tableColliders) this.world.removeCollider(collider, true);
         this.tableColliders = [];
         const table = new THREE.Mesh(new THREE.BoxGeometry(this.tray.width + 1, 0.45, this.tray.depth + 1),
-            new THREE.MeshStandardMaterial({ color: '#eacfa4', roughness: 0.9 }));
+            new THREE.MeshStandardMaterial({ color: TABLE_COLOR, roughness: 0.9 }));
         this.table = table;
         table.position.y = -0.29;
         table.receiveShadow = true;
@@ -267,16 +268,7 @@ export class SnapScene3D {
         this.canvas.hidden = true;
         this.renderer.setPixelRatio(1);
         this.renderer.setSize(1, 1, false);
-        const backgrounds: Record<string, number> = {
-            duck: 0xffdb61, apple: 0xffd9d3, pineapple: 0xe0ecc4,
-            'sports-car': 0xffd7c5, castle: 0xe1d4fb
-        };
-        const collectionBackgrounds: Record<string, number> = {
-            'land-animal': 0xe8dccb, fruit: 0xffe0d7, bird: 0xffedc3,
-            car: 0xdbe5ed, landmarks: 0xe1d4fb, ocean: 0xcde9ec, dinosaur: 0xe2e5ca
-        };
-        const background = (entry: typeof entries[number]) =>
-            backgrounds[entry.id] ?? collectionBackgrounds[entry.level.collection] ?? 0xcfe7f7;
+        const background = (entry: typeof entries[number]) => cardBackdrop(entry.id, entry.level.collection);
         for (const entry of entries)
             entry.element.style.backgroundColor = `#${background(entry).toString(16)}`;
         this.previewGallery = new PreviewGallery(this.renderer, track, entries.map(entry => ({ element: entry.element, create: () => {

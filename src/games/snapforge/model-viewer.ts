@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { MODEL_BACKDROP } from './backdrop';
 import { brickMesh, brickPosition, BRICK_HEIGHT, disposeBrick } from './brick3d';
 import { SnapLevel } from './level';
 
@@ -21,7 +22,7 @@ export function openModelViewer(level: SnapLevel): void {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.35;
     stage.appendChild(renderer.domElement);
-    const scene = new THREE.Scene(); scene.background = new THREE.Color(0xfff9e9);
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(MODEL_BACKDROP);
     scene.add(new THREE.HemisphereLight(0xffffff, 0xb8a993, 2.1));
     const sun = new THREE.DirectionalLight(0xffffff, 2.5); sun.position.set(-6, 14, 9); scene.add(sun);
     const model = new THREE.Group(); scene.add(model);
