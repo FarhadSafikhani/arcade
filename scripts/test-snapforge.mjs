@@ -102,9 +102,9 @@ test('nine collections have ordered models and independent unlock paths', () => 
         ['ocean', ['manta-ray', 'clownfish', 'blue-tang', 'red-crab', 'blue-whale', 'great-white']],
         ['bird', ['penguin', 'mallard', 'eagle', 'ostrich', 'flamingo', 'scarlet-macaw', 'peacock']],
         ['landmarks', ['stonehenge', 'eiffel-tower', 'big-ben', 'castle', 'pyramids', 'colosseum', 'cn-tower', 'azadi-tower']],
-        ['dinosaur', ['compsognathus', 'triceratops', 'stegosaurus']]
+        ['dinosaur', ['compsognathus', 'triceratops', 'stegosaurus', 'velociraptor']]
     ]);
-    assert.equal(catalog.length, 52);
+    assert.equal(catalog.length, 53);
     for (const [collection, ids] of expected) {
         const group = catalog.filter(level => level.collection === collection).sort((a, b) => a.order - b.order);
         assert.deepEqual(group.map(level => level.id), ids);
